@@ -18,7 +18,7 @@ export class Project {
     @Column({type: "enum", enum: ProjectStatus, default: ProjectStatus.ACTIVE}) //default value is ACTIVE. we completed the annotation to tell typeorm that this field is an enum and what enum it is. we also set a default value for the enum.
     projectStatus: ProjectStatus;
 
-
+    projectFinalName: string;
     // constructor
     constructor(projectName: string, projectDescription: string, projectStatus: ProjectStatus) {
         this.projectName = projectName;
