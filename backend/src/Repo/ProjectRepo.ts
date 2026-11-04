@@ -33,7 +33,7 @@ export class ProjectRepo {
         
         //find by id 
         findOne(id: number): Promise<Project> {
-            return this.repository.findOneBy({ id });
+            return this.repository.findOneBy({ projectId });
         }
 
         //update
