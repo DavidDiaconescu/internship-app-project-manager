@@ -1,5 +1,5 @@
 import { Repository } from 'typeorm';
-import { Project } from '../Entities/Project';
+import { Project } from '../entities/project.entity.js';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Injectable } from '@nestjs/common';
 

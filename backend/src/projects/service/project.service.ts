@@ -1,10 +1,10 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { Project } from '../Entity/Project';
-import { CreateProjectDto } from '../Dto/CreateProjectDto';
-import { UpdateProjectDto } from '../Dto/UpdateProjectDto';
-import {ProjectRepo} from '../Repository/ProjectRepo';
+import { Project } from '../entities/project.entity.js';
+import { CreateProjectDto } from '../dto/create-project.dto.js';
+import { UpdateProjectDto } from '../dto/update-project.dto.js';
+import {ProjectRepo} from '../repository/project.repository.js';
 
 @Injectable()
 export class ProjectService {

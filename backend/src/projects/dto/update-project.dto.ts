@@ -1,5 +1,5 @@
 import { IsOptional, IsString, IsEnum, IsNotEmpty } from 'class-validator';
-import { ProjectStatus } from '../entities/project.entity';
+import { ProjectStatus } from '../entities/project-status.enum.js';
 
 
 export class UpdateProjectDto {

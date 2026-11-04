@@ -1,5 +1,5 @@
 import { IsNotEmpty, IsString, IsOptional, MaxLength, IsEnum } from 'class-validator';
-import {projectStatus} from '../enums/project-status.enum';
+import { ProjectStatus } from '../entities/project-status.enum.js';
 
 
 export class CreateProjectDto {
@@ -15,7 +15,7 @@ export class CreateProjectDto {
     projectDescription: string;
 
     
-    @IsEnum(projectStatus, { message: 'Invalid project status' })
+    @IsEnum(ProjectStatus, { message: 'Invalid project status' })
     projectStatus: string;
 
 
