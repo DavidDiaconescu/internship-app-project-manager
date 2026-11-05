@@ -10,6 +10,13 @@
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
     <option name="LAST_RESOLUTION" value="IGNORE" />
   </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="TypeScript File" />
+      </list>
+    </option>
+  </component>
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
@@ -27,7 +34,6 @@
     "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
     "RunOnceActivity.git.unshallow": "true",
     "RunOnceActivity.typescript.service.memoryLimit.init": "true",
-    "git-widget-placeholder": "main",
     "javascript.preferred.runtime.type.id": "node",
     "last_opened_file_path": "/Users/daviddiaconescu/WebstormProjects/FullStack-Internship-David-Diaconescu",
     "node.js.detected.package.eslint": "true",
@@ -54,7 +60,7 @@
       <option name="presentableId" value="Default" />
       <updated>1793809381601</updated>
       <workItem from="1793809383273" duration="39000" />
-      <workItem from="1793809422960" duration="3026000" />
+      <workItem from="1793809422960" duration="12129000" />
     </task>
     <servers />
   </component>

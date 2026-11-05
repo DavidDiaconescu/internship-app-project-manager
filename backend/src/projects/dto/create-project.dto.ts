@@ -13,12 +13,11 @@ export class CreateProjectDto {
     @IsOptional()
     @IsString()
     @MaxLength(500, { message: 'Project description must be less than 500 characters' })
-    projectDescription: string;
+    projectDescription?: string;
 
 
-    @IsOptional
     @IsEnum(ProjectStatus, { message: 'Invalid project status' })
-    projectStatus: string;
+    projectStatus: ProjectStatus;
 
 
 
