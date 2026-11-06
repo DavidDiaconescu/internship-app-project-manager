@@ -1,0 +1,5 @@
+# macOS folder metadata (created automatically in every folder)
+.DS_Store
+
+# WebStorm / JetBrains IDE settings (personal, and dataSources* can contain DB connection details)
+.idea/
