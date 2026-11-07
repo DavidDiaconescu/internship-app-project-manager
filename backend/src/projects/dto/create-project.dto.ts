@@ -17,6 +17,7 @@ export class CreateProjectDto {
 
 
     @IsEnum(ProjectStatus, { message: 'Invalid project status' })
+    @IsOptional()
     projectStatus: ProjectStatus;
 
 
