@@ -1,8 +1,6 @@
 import { vi } from 'vitest'; // mocking helper
-import { Test } from '@nestjs/testing'; // not used yet
-import { ProjectService } from '../service/project.service.js'; // class under test
-import { ProjectController } from '../controller/project.controller.js'; // not used yet
-import { ProjectRepo } from '../repository/project.repository.js'; // just for the type cast
+import { ProjectService } from '../src/projects/service/project.service.js';
+import { ProjectRepo } from '../src/projects/repository/project.repository.js';
 
 describe('ProjectService', () => {
     it('create returns the saved project', async () => {

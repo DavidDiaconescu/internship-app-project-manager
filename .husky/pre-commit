@@ -1,0 +1,2 @@
+npm --prefix backend run lint
+npm --prefix frontend run lint
