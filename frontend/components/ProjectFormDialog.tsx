@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { X } from 'lucide-react';
-import type { Project, ProjectFormValues, ProjectStatus } from '@/types/project';
+import type { Project, ProjectFormValues, ProjectStatus } from '@/types/projects';
 
 type ProjectFormDialogProps = {
     open: boolean;

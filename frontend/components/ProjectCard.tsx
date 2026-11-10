@@ -1,6 +1,6 @@
 // components/ProjectCard.tsx
 import { CalendarDays, Pencil, Trash2 } from 'lucide-react';
-import type { Project, ProjectStatus } from '@/types/project';
+import type { Project, ProjectStatus } from '@/types/projects';
 
 type ProjectCardProps = {
     project: Project;

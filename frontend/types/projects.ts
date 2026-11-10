@@ -1,6 +1,6 @@
 export type ProjectStatus = 'active' | 'completed' | 'archived';
 
-export type Projects = {
+export type Project = {
     projectId: number;
     projectName: string;
     projectDescription?: string | null;
@@ -13,3 +13,11 @@ export type ProjectFormValues = {
     projectDescription?: string;
     projectStatus: ProjectStatus;
 };
+
+export type PaginatedProjects = {
+    items: Project[];
+    total: number;
+    page: number;
+    limit: number;
+
+}

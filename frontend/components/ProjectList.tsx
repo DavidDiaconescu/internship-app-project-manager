@@ -1,6 +1,6 @@
 import { FolderKanban } from 'lucide-react';
 import { ProjectCard } from '@/components/ProjectCard';
-import type { Project } from '@/types/project';
+import type { Project } from '@/types/projects';
 
 type ProjectListProps = {
     projects: Project[];
