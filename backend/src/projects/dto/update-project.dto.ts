@@ -1,10 +1,10 @@
-import { IsOptional, IsString, IsEnum, IsNotEmpty, MaxLength } from 'class-validator';
+import { IsOptional, IsString, IsEnum, IsNotEmpty, MaxLength, ValidateIf} from 'class-validator';
 import { ProjectStatus } from '../entities/project-status.enum.js';
 
 
 export class UpdateProjectDto {
 
-    @IsOptional()
+    @ValidateIf((_, value) => value !== undefined)
     @IsString()
     @IsNotEmpty()
     @MaxLength(100)
@@ -15,7 +15,7 @@ export class UpdateProjectDto {
     @MaxLength(500, { message: 'Project description must be less than 500 characters' })
     projectDescription?: string;
 
-    @IsOptional()
+    @ValidateIf((_, value) => value !== undefined)
     @IsEnum(ProjectStatus)
     projectStatus?: ProjectStatus;
 

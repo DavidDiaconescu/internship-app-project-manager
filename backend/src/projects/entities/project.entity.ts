@@ -11,8 +11,8 @@ export class Project {
     @Column()
     projectName: string;
 
-    @Column({ nullable: true }) //nullable: true means that this field can be null in the database
-    projectDescription?: string;  //? means that this field is optional 
+    @Column({ type: 'varchar', nullable: true }) //nullable: true means that this field can be null in the database
+    projectDescription?: string | null;  //? means that this field is optional
 
 
     @Column({type: "enum", enum: ProjectStatus, default: ProjectStatus.ACTIVE}) //default value is ACTIVE. we completed the annotation to tell typeorm that this field is an enum and what enum it is. we also set a default value for the enum.
