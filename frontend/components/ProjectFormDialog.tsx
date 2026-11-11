@@ -7,6 +7,7 @@ import type { Project, ProjectFormValues, ProjectStatus } from '@/types/projects
 type ProjectFormDialogProps = {
     open: boolean;
     project?: Project | null;
+    error: string | null;
     onClose: () => void;
     onSubmit: (values: ProjectFormValues) => void;
 };
@@ -20,7 +21,7 @@ const statusOptions: { value: ProjectStatus; label: string }[] = [
     { value: 'archived', label: 'Archived' },
 ];
 
-export function ProjectFormDialog({ open, project, onClose, onSubmit }: ProjectFormDialogProps) {
+export function ProjectFormDialog({ open, project, onClose, onSubmit, error }: ProjectFormDialogProps) {
     const dialogRef = useRef<HTMLDialogElement>(null);
     const isEdit = Boolean(project);
 
@@ -168,7 +169,11 @@ export function ProjectFormDialog({ open, project, onClose, onSubmit }: ProjectF
                         ))}
                     </div>
                 </fieldset>
-
+                {error && (
+                    <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
+                        {error}
+                    </p>
+                )}
                 <div className="flex justify-end gap-2 border-t border-zinc-100 pt-4">
                     <button
                         type="button"

@@ -3,7 +3,7 @@ export type ProjectStatus = 'active' | 'completed' | 'archived';
 export type Project = {
     projectId: number;
     projectName: string;
-    projectDescription?: string | null;
+    projectDescription: string | null;
     projectStatus: ProjectStatus;
     createdAt: string;
 };

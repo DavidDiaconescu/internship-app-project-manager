@@ -1,34 +1,24 @@
-'use client';
+//we don t have use client, so this page runs on the server
+import { Suspense } from 'react';
+import { ProjectsView } from '@/components/ProjectsView';
+import { listProjects } from '@/lib/projects.service';
 
-import { useState } from 'react';
-import { AppHeader } from '@/components/AppHeader';
-import { ProjectList } from '@/components/ProjectList';
-import { ProjectFormDialog } from '@/components/ProjectFormDialog';
-import { mockProjects } from '@/lib/projects';
-import type { Project } from '@/types/projects';
+// Runs on the server: fetches the projects and hands them to the interactive view. It takes them from the backend through listProjects() and gives it to projectsView as a prop
+async function ProjectsSection() {
+    const data = await listProjects();
+    return <ProjectsView projects={data.items} />;
+}
 
 export default function Page() {
-    const [isFormOpen, setIsFormOpen] = useState(false);
-    const [projects] = useState<Project[]>(mockProjects);
-
     return (
-        <>
-            <AppHeader onNewProject={() => setIsFormOpen(true)} />
-
-            <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
-                <ProjectList
-                    projects={projects}
-                    onCreate={() => setIsFormOpen(true)}
-                    onEdit={() => {}}
-                    onDelete={() => {}}
-                />
-            </main>
-
-            <ProjectFormDialog
-                open={isFormOpen}
-                onClose={() => setIsFormOpen(false)}
-                onSubmit={() => setIsFormOpen(false)}
-            />
-        </>
+        <Suspense  //displays "Loading proejcts..." while the list is on the way
+            fallback={
+                <main className="mx-auto max-w-5xl px-4 py-8 text-sm text-zinc-600 sm:px-6">
+                    Loading projects…
+                </main>
+            }
+        >
+            <ProjectsSection />
+        </Suspense>
     );
 }
