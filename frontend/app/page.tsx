@@ -1,8 +1,8 @@
 'use client';
 import { useState } from 'react';
-import { AppHeader } from '@/components/AppHeader';
-import { ProjectList } from '@/components/ProjectList';
-import { ProjectFormDialog } from '@/components/ProjectFormDialog';
+import { AppHeader } from '@/components/app-header';
+import { ProjectList } from '@/components/project-list';
+import { ProjectFormDialog } from '@/components/project-form-dialog';
 import { mockProjects } from '@/lib/mock/projects';
 import type { Project } from '@/types/project';
 

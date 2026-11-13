@@ -55,6 +55,9 @@ export class ProjectController {
         return this.projectService.update(id, updateProjectDto);
     }
 
+
+    //DELETE /projects/:id
+    //example: DELETE /projects/5
     @Delete(':id')
     @HttpCode(204)
     remove(@Param('id', ParseIntPipe) id: number): Promise<void> {
