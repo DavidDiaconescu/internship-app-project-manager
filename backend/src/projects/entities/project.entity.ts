@@ -8,30 +8,18 @@ import {
 
 @Entity({ name: 'project' })
 export class Project {
-  @PrimaryGeneratedColumn({ name: 'project-id' })
+  @PrimaryGeneratedColumn()
   projectId: number;
 
-  // length matches the DTO rule (max 100), so the database enforces it too
-  @Column({ name: 'project-name', length: 100 })
+  @Column()
   projectName: string;
 
-  @Column({
-    name: 'project-description',
-    type: 'varchar',
-    length: 500,
-    nullable: true,
-  })
+  @Column({ type: 'varchar', nullable: true })
   projectDescription?: string | null;
 
-  @Column({
-    name: 'project-status',
-    type: 'enum',
-    enum: ProjectStatus,
-    enumName: 'project-status-enum',
-    default: ProjectStatus.ACTIVE,
-  })
+  @Column({ type: 'enum', enum: ProjectStatus, default: ProjectStatus.ACTIVE })
   projectStatus: ProjectStatus;
 
-  @CreateDateColumn({ name: 'created-at', type: 'timestamptz' })
+  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;
 }
