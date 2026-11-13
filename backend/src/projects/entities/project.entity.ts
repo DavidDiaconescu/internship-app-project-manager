@@ -1,3 +1,11 @@
+import { ProjectStatus } from './project-status.enum.js';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+} from 'typeorm';
+
 @Entity('project')
 export class Project {
   @PrimaryGeneratedColumn()
