@@ -1,25 +1,37 @@
-import { ProjectStatus } from "./project-status.enum.js"; //for imports we need to add the .js extension because of the way TypeScript compiles the code to JavaScript. In JavaScript, the file extension is required for module imports.
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn } from "typeorm";
+import { ProjectStatus } from './project-status.enum.js';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+} from 'typeorm';
 
-@Entity() //TypeORM adnotations, for automatic sql code generations and mapping to the database (same principle as JPA in Java))
+@Entity({ name: 'project' })
 export class Project {
-    
+  @PrimaryGeneratedColumn({ name: 'project-id' })
+  projectId: number;
 
-    @PrimaryGeneratedColumn()
-    projectId: number;
+  // length matches the DTO rule (max 100), so the database enforces it too
+  @Column({ name: 'project-name', length: 100 })
+  projectName: string;
 
-    @Column()
-    projectName: string;
+  @Column({
+    name: 'project-description',
+    type: 'varchar',
+    length: 500,
+    nullable: true,
+  })
+  projectDescription?: string | null;
 
-    @Column({ nullable: true }) //nullable: true means that this field can be null in the database
-    projectDescription?: string;  //? means that this field is optional 
+  @Column({
+    name: 'project-status',
+    type: 'enum',
+    enum: ProjectStatus,
+    enumName: 'project-status-enum',
+    default: ProjectStatus.ACTIVE,
+  })
+  projectStatus: ProjectStatus;
 
-
-    @Column({type: "enum", enum: ProjectStatus, default: ProjectStatus.ACTIVE}) //default value is ACTIVE. we completed the annotation to tell typeorm that this field is an enum and what enum it is. we also set a default value for the enum.
-    projectStatus: ProjectStatus;
-
-    @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
-    createdAt: Date;
-
+  @CreateDateColumn({ name: 'created-at', type: 'timestamptz' })
+  createdAt: Date;
 }
-
