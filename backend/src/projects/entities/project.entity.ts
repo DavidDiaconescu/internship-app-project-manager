@@ -6,32 +6,20 @@ import {
   CreateDateColumn,
 } from 'typeorm';
 
-@Entity({ name: 'project' })
+@Entity('project')
 export class Project {
-  @PrimaryGeneratedColumn({ name: 'project-id' })
-  projectId: number;
+  @PrimaryGeneratedColumn()
+  projectId!: number;
 
-  // length matches the DTO rule (max 100), so the database enforces it too
-  @Column({ name: 'project-name', length: 100 })
-  projectName: string;
+  @Column({ type: 'varchar' })
+  projectName!: string;
 
-  @Column({
-    name: 'project-description',
-    type: 'varchar',
-    length: 500,
-    nullable: true,
-  })
-  projectDescription?: string | null;
+  @Column({ type: 'varchar', nullable: true })
+  projectDescription!: string | null;
 
-  @Column({
-    name: 'project-status',
-    type: 'enum',
-    enum: ProjectStatus,
-    enumName: 'project-status-enum',
-    default: ProjectStatus.ACTIVE,
-  })
-  projectStatus: ProjectStatus;
+  @Column({ type: 'enum', enum: ProjectStatus, default: ProjectStatus.ACTIVE })
+  projectStatus!: ProjectStatus;
 
-  @CreateDateColumn({ name: 'created-at', type: 'timestamptz' })
-  createdAt: Date;
+  @CreateDateColumn()
+  createdAt!: Date;
 }
