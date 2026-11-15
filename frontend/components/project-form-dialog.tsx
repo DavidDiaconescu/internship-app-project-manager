@@ -24,14 +24,7 @@ export function ProjectFormDialog({ isOpen, project, onClose, onSubmit, error }:
             title={isEdit ? 'Edit project' : 'New project'}
             description={isEdit ? 'Update the project details.' : 'Add a name and optional details.'}
         >
-            {isOpen && (
-                <ProjectForm
-                    project={project}
-                    error={error}
-                    onClose={onClose}
-                    onSubmit={onSubmit}
-                />
-            )}
+            {isOpen && <ProjectForm project={project} error={error} onClose={onClose} onSubmit={onSubmit} />}
         </ReusableModal>
     );
 }

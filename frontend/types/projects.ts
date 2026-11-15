@@ -21,7 +21,6 @@ export type Project = {
     createdAt: string;
 };
 
-
 export type ProjectInput = {
     projectName: string;
     projectDescription: string | null;
@@ -39,8 +38,7 @@ export type PaginatedProjects = {
     total: number;
     page: number;
     limit: number;
-
-}
+};
 
 export type ProjectsQuery = {
     search?: string;

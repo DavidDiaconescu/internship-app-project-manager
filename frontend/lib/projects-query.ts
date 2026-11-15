@@ -1,9 +1,4 @@
-import {
-    PROJECT_STATUSES,
-    SORT_FIELDS,
-    SORT_ORDERS,
-    type ProjectsQuery,
-} from '@/types/projects';
+import { PROJECT_STATUSES, SORT_FIELDS, SORT_ORDERS, type ProjectsQuery } from '@/types/projects';
 
 export type RawSearchParams = Record<string, string | string[] | undefined>;
 

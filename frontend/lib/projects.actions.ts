@@ -1,13 +1,8 @@
-"use server";
+'use server';
 
-import { revalidatePath } from "next/cache";
-import {
-    ApiError,
-    createProject,
-    deleteProject,
-    updateProject,
-} from "@/lib/projects.service";
-import type { ProjectFormValues, ProjectInput } from "@/types/projects";
+import { revalidatePath } from 'next/cache';
+import { ApiError, createProject, deleteProject, updateProject } from '@/lib/projects.service';
+import type { ProjectFormValues, ProjectInput } from '@/types/projects';
 
 export type ActionResult = {
     error?: string;

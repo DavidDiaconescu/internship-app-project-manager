@@ -14,10 +14,7 @@ type ProjectsViewProps = {
     query: ProjectsQuery;
 };
 
-type FormState =
-    | { mode: 'closed' }
-    | { mode: 'create' }
-    | { mode: 'edit'; project: Project };
+type FormState = { mode: 'closed' } | { mode: 'create' } | { mode: 'edit'; project: Project };
 
 export function ProjectsView({ projects, query }: ProjectsViewProps) {
     const [formState, setFormState] = useState<FormState>({ mode: 'closed' });
@@ -43,9 +40,10 @@ export function ProjectsView({ projects, query }: ProjectsViewProps) {
 
     // CHANGED
     async function handleSubmit(values: ProjectFormValues): Promise<void> {
-        const result = formState.mode === 'edit'
-            ? await updateProjectAction(formState.project.projectId, values)
-            : await createProjectAction(values);
+        const result =
+            formState.mode === 'edit'
+                ? await updateProjectAction(formState.project.projectId, values)
+                : await createProjectAction(values);
 
         if (result.error) {
             setFormError(result.error);
@@ -85,12 +83,7 @@ export function ProjectsView({ projects, query }: ProjectsViewProps) {
                         {deleteError}
                     </p>
                 )}
-                <ProjectList
-                    projects={projects}
-                    onCreate={openCreate}
-                    onEdit={openEdit}
-                    onDelete={handleDelete}
-                />
+                <ProjectList projects={projects} onCreate={openCreate} onEdit={openEdit} onDelete={handleDelete} />
             </main>
 
             {/* CHANGED */}

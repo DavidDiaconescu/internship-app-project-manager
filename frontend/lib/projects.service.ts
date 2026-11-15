@@ -1,8 +1,7 @@
 import type { PaginatedProjects, Project, ProjectInput, ProjectsQuery } from '@/types/projects';
 import { toSearchParams } from '@/lib/projects-query';
 
-const API_URL = process.env.API_URL ?? "http://localhost:3001";
-
+const API_URL = process.env.API_URL ?? 'http://localhost:3001';
 
 export class ApiError extends Error {
     status: number;
@@ -16,15 +15,12 @@ export class ApiError extends Error {
 async function request(path: string, init?: RequestInit): Promise<Response> {
     const response = await fetch(`${API_URL}${path}`, {
         ...init,
-        headers: { "Content-Type": "application/json" },
+        headers: { 'Content-Type': 'application/json' },
     });
 
     if (!response.ok) {
-
         const body = await response.json().catch(() => null);
-        const message = Array.isArray(body?.message)
-            ? body.message.join(", ")
-            : (body?.message ?? response.statusText);
+        const message = Array.isArray(body?.message) ? body.message.join(', ') : (body?.message ?? response.statusText);
         throw new ApiError(response.status, message);
     }
 
@@ -38,8 +34,8 @@ export async function listProjects(query: ProjectsQuery = {}): Promise<Paginated
 }
 
 export async function createProject(input: ProjectInput): Promise<Project> {
-    const response = await request("/projects", {
-        method: "POST",
+    const response = await request('/projects', {
+        method: 'POST',
         body: JSON.stringify(input),
     });
     return response.json();
@@ -47,12 +43,12 @@ export async function createProject(input: ProjectInput): Promise<Project> {
 
 export async function updateProject(id: number, input: ProjectInput): Promise<Project> {
     const response = await request(`/projects/${id}`, {
-        method: "PATCH",
+        method: 'PATCH',
         body: JSON.stringify(input),
     });
     return response.json();
 }
 
 export async function deleteProject(id: number): Promise<void> {
-    await request(`/projects/${id}`, { method: "DELETE" });
+    await request(`/projects/${id}`, { method: 'DELETE' });
 }

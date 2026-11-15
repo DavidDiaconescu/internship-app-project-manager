@@ -15,7 +15,10 @@ export function ProjectToolbar({ query }: ProjectToolbarProps) {
 
     return (
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <SearchInput value={query.search ?? ''} onSearch={(search) => updateQuery({ search: search || undefined })} />
+            <SearchInput
+                value={query.search ?? ''}
+                onSearch={(search) => updateQuery({ search: search || undefined })}
+            />
             <StatusFilter value={query.status} onChange={(status) => updateQuery({ status })} />
             <SortSelect
                 sortBy={query.sortBy}
@@ -24,8 +27,8 @@ export function ProjectToolbar({ query }: ProjectToolbarProps) {
             />
             {isPending && (
                 <span className="text-xs text-zinc-500" role="status">
-                      Updating…
-                  </span>
+                    Updating…
+                </span>
             )}
         </div>
     );

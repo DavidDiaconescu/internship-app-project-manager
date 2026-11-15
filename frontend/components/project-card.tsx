@@ -17,9 +17,7 @@ export function ProjectCard({ project, onEdit, onDelete }: ProjectCardProps) {
     const status = getStatusStyle(project.projectStatus);
 
     return (
-        <article
-            className="flex flex-col gap-4 rounded-xl border border-zinc-200 bg-white p-4 transition-colors hover:border-zinc-300 sm:flex-row sm:items-start sm:justify-between sm:p-5"
-        >
+        <article className="flex flex-col gap-4 rounded-xl border border-zinc-200 bg-white p-4 transition-colors hover:border-zinc-300 sm:flex-row sm:items-start sm:justify-between sm:p-5">
             <div className="min-w-0 flex-1">
                 <button
                     type="button"

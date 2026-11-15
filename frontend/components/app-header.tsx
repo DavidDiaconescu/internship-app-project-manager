@@ -13,9 +13,7 @@ export function AppHeader({ onNewProject }: AppHeaderProps) {
                     <div className="flex size-9 items-center justify-center rounded-lg bg-white text-teal-900">
                         <FolderKanban size={18} strokeWidth={2.25} aria-hidden="true" />
                     </div>
-                    <span className="font-display text-xl font-bold tracking-tight text-white">
-                        Project Manager
-                    </span>
+                    <span className="font-display text-xl font-bold tracking-tight text-white">Project Manager</span>
                 </div>
 
                 <Button variant="inverse" onClick={onNewProject}>

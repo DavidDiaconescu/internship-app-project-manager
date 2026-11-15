@@ -2,5 +2,11 @@
   "singleQuote": true,
   "tabWidth": 4,
   "trailingComma": "all",
-  "printWidth": 120
+  "printWidth": 120,
+  "overrides": [
+    {
+      "files": ["*.json", ".prettierrc"],
+      "options": { "tabWidth": 2 }
+    }
+  ]
 }

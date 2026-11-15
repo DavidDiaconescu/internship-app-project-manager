@@ -18,9 +18,7 @@ export default function Page({ searchParams }: PageProps) {
     return (
         <Suspense
             fallback={
-                <main className="mx-auto max-w-5xl px-4 py-8 text-sm text-zinc-600 sm:px-6">
-                    Loading projects…
-                </main>
+                <main className="mx-auto max-w-5xl px-4 py-8 text-sm text-zinc-600 sm:px-6">Loading projects…</main>
             }
         >
             <ProjectsSection searchParams={searchParams} />
