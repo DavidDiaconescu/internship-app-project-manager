@@ -1,18 +1,13 @@
 // Every HTTP call to the NestJS backend lives in this file.
 // These functions run on the Next.js server (Server Components and Server Actions),
 // so the browser never talks to the backend directly.
-import type { PaginatedProjects, Project, ProjectStatus } from '@/types/projects';
+// CHANGED: ProjectInput moved to types/projects.ts, next to the other types
+import type { PaginatedProjects, Project, ProjectInput } from '@/types/projects';
 
 const API_URL = process.env.API_URL ?? "http://localhost:3001";
 
-
-export type ProjectInput = {
-    projectName: string;
-    projectDescription: string | null;
-    projectStatus: ProjectStatus;
-};
-
-//cautare si filtrare va veni aici
+// CHANGED: the Romanian TODO translated
+// TODO: search and filtering will be added here
 
 // Thrown when the backend answers with an error status (400, 404, 500...).
 export class ApiError extends Error {
@@ -34,10 +29,12 @@ async function request(path: string, init?: RequestInit): Promise<Response> {
     if (!response.ok) {
         // NestJS errors look like { statusCode, error, message }.
         // For validation errors, message is a list: ["title should not be empty", ...].
-        const body = await response.json();
-        const message = Array.isArray(body.message)
+        // CHANGED: the body may not be JSON (e.g. an HTML 502 page from a proxy); then body is null
+        // and the message falls back to the HTTP status text (e.g. "Bad Gateway") instead of a confusing JSON parse error
+        const body = await response.json().catch(() => null);
+        const message = Array.isArray(body?.message)
             ? body.message.join(", ")
-            : body.message;
+            : (body?.message ?? response.statusText);
         throw new ApiError(response.status, message);
     }
 

@@ -8,21 +8,17 @@ import {
     createProject,
     deleteProject,
     updateProject,
-    type ProjectInput,
 } from "@/lib/projects.service";
-import type { ProjectFormValues } from "@/types/projects";
+import type { ProjectFormValues, ProjectInput } from "@/types/projects";
 
-// What the form receives back after a failed submit
-// What the dialog gets back: an error message, or nothing if it worked
 export type ActionResult = {
     error?: string;
 };
 
-// Turns the dialog values into what the backend is waiting for
 function toInput(values: ProjectFormValues): ProjectInput {
     return {
         projectName: values.projectName,
-        projectDescription: values.projectDescription ?? null, // no description = null
+        projectDescription: values.projectDescription ?? null,
         projectStatus: values.projectStatus,
     };
 }
@@ -57,7 +53,16 @@ export async function updateProjectAction(id: number, values: ProjectFormValues)
     return {};
 }
 
-export async function deleteProjectAction(id: number): Promise<void> {
-    await deleteProject(id);
+export async function deleteProjectAction(id: number): Promise<ActionResult> {
+    try {
+        await deleteProject(id);
+    } catch (error) {
+        if (error instanceof ApiError) {
+            return { error: error.message };
+        }
+        throw error;
+    }
+
     revalidatePath("/");
+    return {};
 }

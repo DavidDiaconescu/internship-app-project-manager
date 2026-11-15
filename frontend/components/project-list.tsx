@@ -1,33 +1,26 @@
-import { FolderKanban } from 'lucide-react';
-import { ProjectCard } from '@/components/ProjectCard';
+import { ProjectCard } from '@/components/project-card';
+// CHANGED: the empty message is now the reusable EmptyState component
+import { EmptyState } from '@/components/empty-state';
+import { Button } from '@/components/button';
 import type { Project } from '@/types/projects';
 
 type ProjectListProps = {
     projects: Project[];
-    onEdit?: (project: Project) => void;
-    onDelete?: (project: Project) => void;
-    onCreate?: () => void;
+    // CHANGED: required instead of optional; the list is always used with all three, so there is no "read-only" mode to support
+    onEdit: (project: Project) => void;
+    onDelete: (project: Project) => void;
+    onCreate: () => void;
 };
 
 export function ProjectList({ projects, onEdit, onDelete, onCreate }: ProjectListProps) {
     if (projects.length === 0) {
         return (
-            <div className="rounded-xl border border-dashed border-zinc-300 bg-white px-6 py-14 text-center">
-                <div className="mx-auto mb-4 flex size-12 items-center justify-center rounded-xl bg-teal-50 text-teal-900">
-                    <FolderKanban size={22} aria-hidden="true" />
-                </div>
-                <h2 className="text-base font-semibold text-zinc-900">Start your first project</h2>
-                <p className="mt-1 text-sm text-zinc-600">Projects keep your work organized in one place.</p>
-                {onCreate && (
-                    <button
-                        type="button"
-                        onClick={onCreate}
-                        className="mt-5 inline-flex h-10 items-center rounded-lg bg-teal-900 px-4 text-sm font-semibold text-white transition-colors hover:bg-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-900"
-                    >
-                        New project
-                    </button>
-                )}
-            </div>
+            <EmptyState
+                title="Start your first project"
+                message="Projects keep your work organized in one place."
+                // CHANGED: uses the shared Button instead of repeating the primary button classes
+                action={<Button onClick={onCreate}>New project</Button>}
+            />
         );
     }
 
