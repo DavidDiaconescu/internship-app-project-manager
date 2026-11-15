@@ -1,9 +1,7 @@
 import { FolderKanban, Plus } from 'lucide-react';
 import { Button } from '@/components/button';
 
-// CHANGED: removed the Romanian tutorial-style comments
 type AppHeaderProps = {
-    // CHANGED: required, so the "New project" button can never render without doing anything
     onNewProject: () => void;
 };
 
@@ -20,7 +18,6 @@ export function AppHeader({ onNewProject }: AppHeaderProps) {
                     </span>
                 </div>
 
-                {/* CHANGED: uses the shared Button (white "inverse" variant for the dark header) */}
                 <Button variant="inverse" onClick={onNewProject}>
                     <Plus size={16} aria-hidden="true" />
                     <span className="hidden sm:inline">New project</span>

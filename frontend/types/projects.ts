@@ -1,8 +1,11 @@
-// CHANGED: the status list is the single source of truth; the type and the labels are derived from it.
-// A new backend status = add it here (+ its label below and its colours in lib/project-status.ts);
-// the form options and the badge pick it up automatically
 export const PROJECT_STATUSES = ['active', 'completed', 'archived'] as const;
 export type ProjectStatus = (typeof PROJECT_STATUSES)[number];
+
+export const SORT_FIELDS = ['projectName', 'createdAt'] as const;
+export type SortField = (typeof SORT_FIELDS)[number];
+
+export const SORT_ORDERS = ['asc', 'desc'] as const;
+export type SortOrder = (typeof SORT_ORDERS)[number];
 
 export const STATUS_LABELS: Record<ProjectStatus, string> = {
     active: 'Active',
@@ -18,9 +21,7 @@ export type Project = {
     createdAt: string;
 };
 
-// NEW (moved from lib/projects.service.ts): the body sent to the backend on create/update.
-// Not the same as ProjectFormValues: here a missing description is null, which tells PATCH to clear it,
-// while undefined in ProjectFormValues would mean "don't change this field"
+
 export type ProjectInput = {
     projectName: string;
     projectDescription: string | null;
@@ -40,3 +41,11 @@ export type PaginatedProjects = {
     limit: number;
 
 }
+
+export type ProjectsQuery = {
+    search?: string;
+    status?: ProjectStatus;
+    sortBy?: SortField;
+    sortOrder?: SortOrder;
+    page?: number;
+};

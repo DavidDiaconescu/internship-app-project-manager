@@ -1,23 +1,29 @@
-//we don't have use client, so this page runs on the server
 import { Suspense } from 'react';
 import { ProjectsView } from '@/components/projects-view';
 import { listProjects } from '@/lib/projects.service';
+import { parseProjectsQuery, type RawSearchParams } from '@/lib/projects-query';
 
-async function ProjectsSection() {
-    const data = await listProjects();
-    return <ProjectsView projects={data.items} />;
+type PageProps = {
+    searchParams: Promise<RawSearchParams>;
+};
+
+// must stay inside <Suspense>
+async function ProjectsSection({ searchParams }: PageProps) {
+    const query = parseProjectsQuery(await searchParams);
+    const data = await listProjects(query);
+    return <ProjectsView projects={data.items} query={query} />;
 }
 
-export default function Page() {
+export default function Page({ searchParams }: PageProps) {
     return (
-        <Suspense  //displays "Loading proejcts..." while the list is on the way
+        <Suspense
             fallback={
                 <main className="mx-auto max-w-5xl px-4 py-8 text-sm text-zinc-600 sm:px-6">
                     Loading projects…
                 </main>
             }
         >
-            <ProjectsSection />
+            <ProjectsSection searchParams={searchParams} />
         </Suspense>
     );
 }

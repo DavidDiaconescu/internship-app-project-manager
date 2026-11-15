@@ -1,12 +1,10 @@
-// NEW: a reusable "nothing to show" block. It takes a title and a message, so "no projects yet" and
-// "no results for this search" (when search/filters arrive) are the same component with different text
 import type { ReactNode } from 'react';
 import { FolderKanban } from 'lucide-react';
 
 type EmptyStateProps = {
     title: string;
     message: string;
-    action?: ReactNode; // optional button under the message, e.g. "New project"
+    action?: ReactNode;
 };
 
 export function EmptyState({ title, message, action }: EmptyStateProps) {

@@ -1,8 +1,6 @@
 'use client';
 
-// NEW: the project form (fields, their state and validation), moved out of project-form-dialog.tsx.
-// It is mounted only while the dialog is open, so its fields start directly from `project` (no useEffect needed)
-import { useState, type FormEvent } from 'react';
+import { useState, useTransition, type FormEvent } from 'react';
 import { Button } from '@/components/button';
 import { DESCRIPTION_MAX, NAME_MAX, validateProjectName } from '@/lib/project-validation';
 import {
@@ -13,39 +11,42 @@ import {
     type ProjectStatus,
 } from '@/types/projects';
 
-// CHANGED: the options are built from PROJECT_STATUSES and STATUS_LABELS instead of a hand-written list
 const statusOptions = PROJECT_STATUSES.map((value) => ({ value, label: STATUS_LABELS[value] }));
 
+// CHANGED
 type ProjectFormProps = {
     project?: Project | null;
     error: string | null;
-    isPending: boolean;
     onClose: () => void;
-    onSubmit: (values: ProjectFormValues) => void;
+    onSubmit: (values: ProjectFormValues) => Promise<void>;
 };
 
-export function ProjectForm({ project, error, isPending, onClose, onSubmit }: ProjectFormProps) {
+// CHANGED
+export function ProjectForm({ project, error, onClose, onSubmit }: ProjectFormProps) {
     const isEdit = Boolean(project);
 
     const [name, setName] = useState(project?.projectName ?? '');
     const [description, setDescription] = useState(project?.projectDescription ?? '');
     const [status, setStatus] = useState<ProjectStatus>(project?.projectStatus ?? 'active');
     const [nameError, setNameError] = useState<string | null>(null);
+    const [isPending, startTransition] = useTransition();
 
     function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
 
-        // CHANGED: the name rules moved to validateProjectName (lib/project-validation.ts), a pure function
         const validationError = validateProjectName(name);
         if (validationError) {
             setNameError(validationError);
             return;
         }
 
-        onSubmit({
-            projectName: name.trim(),
-            projectDescription: description.trim() || undefined,
-            projectStatus: status,
+        // CHANGED
+        startTransition(async () => {
+            await onSubmit({
+                projectName: name.trim(),
+                projectDescription: description.trim() || undefined,
+                projectStatus: status,
+            });
         });
     }
 
@@ -131,7 +132,6 @@ export function ProjectForm({ project, error, isPending, onClose, onSubmit }: Pr
                     {error}
                 </p>
             )}
-            {/* CHANGED: Cancel and Submit use the shared Button */}
             <div className="flex justify-end gap-2 border-t border-zinc-100 pt-4">
                 <Button variant="secondary" onClick={onClose}>
                     Cancel

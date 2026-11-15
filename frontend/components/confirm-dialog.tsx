@@ -10,7 +10,7 @@ type ConfirmDialogProps = {
     message: string;
     confirmLabel: string;
     pendingLabel: string;
-    isPending: boolean; // true while the confirmed action is running
+    isPending: boolean;
     onConfirm: () => void;
     onCancel: () => void;
 };
@@ -30,7 +30,6 @@ export function ConfirmDialog({
             <div className="flex flex-col gap-5 p-5">
                 <p className="text-sm text-zinc-700">{message}</p>
 
-                {/* CHANGED: Cancel and Confirm use the shared Button ("danger" = red) */}
                 <div className="flex justify-end gap-2 border-t border-zinc-100 pt-4">
                     <Button variant="secondary" onClick={onCancel}>
                         Cancel

@@ -1,4 +1,3 @@
-// NEW: the status pill (coloured dot + label), extracted from ProjectCard so it can be reused (e.g. in a status filter)
 import { getStatusStyle } from '@/lib/project-status';
 
 type StatusBadgeProps = {
