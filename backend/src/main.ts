@@ -9,7 +9,9 @@ async function bootstrap() {
   // transform: gives the controller the transformed DTO ("2" -> 2, trimmed search, "asc" -> "ASC")
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
 
-  app.enableCors({ origin: process.env.FRONTEND_URL ?? 'http://localhost:3000' });
+  app.enableCors({
+    origin: process.env.FRONTEND_URL ?? 'http://localhost:3000',
+  });
 
   await app.listen(process.env.PORT ?? 3001);
 }

@@ -7,8 +7,8 @@ import { ProjectRepo } from './repository/project.repository.js';
 
 // A module groups everything about one feature.
 @Module({
-    imports: [TypeOrmModule.forFeature([Project])],
-    controllers: [ProjectController],
-    providers: [ProjectService, ProjectRepo],
+  imports: [TypeOrmModule.forFeature([Project])],
+  controllers: [ProjectController],
+  providers: [ProjectService, ProjectRepo],
 })
 export class ProjectModule {}
