@@ -1,30 +1,27 @@
-'use client';
-import { useState } from 'react';
-import { AppHeader } from '@/components/app-header';
-import { ProjectList } from '@/components/project-list';
-import { ProjectFormDialog } from '@/components/project-form-dialog';
-import { mockProjects } from '@/lib/mock/projects';
-import type { Project } from '@/types/project';
+import { Suspense } from 'react';
+import { ProjectsView } from '@/components/projects-view';
+import { listProjects } from '@/lib/projects.service';
+import { parseProjectsQuery, type RawSearchParams } from '@/lib/projects-query';
 
-export default function Page() {
-    const [isFormOpen, setIsFormOpen] = useState(false);
-    const [projects] = useState<Project[]>(mockProjects);
+type PageProps = {
+    searchParams: Promise<RawSearchParams>;
+};
 
+// must stay inside <Suspense>
+async function ProjectsSection({ searchParams }: PageProps) {
+    const query = parseProjectsQuery(await searchParams);
+    const data = await listProjects(query);
+    return <ProjectsView projects={data.items} query={query} />;
+}
+
+export default function Page({ searchParams }: PageProps) {
     return (
-      <>
-          <AppHeader onNewProject={() => setIsFormOpen(true)} />
-
-        <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
-            <ProjectList projects={projects}
-                         onCreate={() => setIsFormOpen(true)}
-                         onDelete={() => {}}/>
-        </main>
-
-          <ProjectFormDialog
-              open={isFormOpen}
-              onClose={() => setIsFormOpen(false)}
-              onSubmit={() => setIsFormOpen(false)}
-          />
-      </>
-  );
+        <Suspense
+            fallback={
+                <main className="mx-auto max-w-5xl px-4 py-8 text-sm text-zinc-600 sm:px-6">Loading projects…</main>
+            }
+        >
+            <ProjectsSection searchParams={searchParams} />
+        </Suspense>
+    );
 }
