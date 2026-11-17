@@ -26,6 +26,8 @@ export class UpdateProjectDto {
   projectDescription?: string;
 
   @ValidateIf((_, value) => value !== undefined)
-  @IsEnum(ProjectStatus)
+  @IsEnum(ProjectStatus, {
+    message: 'Project status must be one of: active, archived, completed',
+  })
   projectStatus?: ProjectStatus;
 }

@@ -2,27 +2,14 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { FindOptionsOrder, FindOptionsWhere, ILike, Repository } from 'typeorm';
 import { Task } from '../entities/task.entity.js';
-import { TaskStatus } from '../entities/task-status.enum.js';
-import type { SortOrder } from '../../projects/types/project-query.types.js';
+import type { FindTasksOptions } from '../types/task-query.types.js';
 import {
   DEFAULT_LIMIT,
   DEFAULT_PAGE,
   MAX_LIMIT,
   MIN_LIMIT,
   MIN_PAGE,
-} from '../../projects/constants/pagination.constants.js';
-
-export type TaskSortField = 'taskTitle' | 'createdAt';
-
-export interface FindTasksOptions {
-  projectId?: number;
-  search?: string;
-  status?: TaskStatus;
-  sortBy?: TaskSortField;
-  sortOrder?: SortOrder;
-  page?: number;
-  limit?: number;
-}
+} from '../../common/constants/pagination.constants.js';
 
 export interface PaginatedTasks {
   items: Task[];
@@ -39,8 +26,8 @@ export class TaskRepo {
   ) {}
 
   //create
-  create(data: Partial<Task>): Promise<Task> {
-    const task = this.repository.create(data);
+  create(projectId: number, data: Partial<Task>): Promise<Task> {
+    const task = this.repository.create({ ...data, projectId });
     return this.repository.save(task);
   }
 
@@ -68,7 +55,7 @@ export class TaskRepo {
 
     const term = search?.trim();
     if (term) {
-      where.taskTitle = ILike(`%${term.replace(/[\\%_]/g, '\\$&')}%`);
+      where.taskName = ILike(`%${term.replace(/[\\%_]/g, '\\$&')}%`);
     }
 
     if (status) {
@@ -76,8 +63,8 @@ export class TaskRepo {
     }
 
     const order: FindOptionsOrder<Task> =
-      sortBy === 'taskTitle'
-        ? { taskTitle: sortOrder, taskId: sortOrder }
+      sortBy === 'taskName'
+        ? { taskName: sortOrder, taskId: sortOrder }
         : { createdAt: sortOrder, taskId: sortOrder };
 
     const [items, total] = await this.repository.findAndCount({
@@ -88,5 +75,29 @@ export class TaskRepo {
     });
 
     return { items, total, page, limit };
+  }
+
+  //find by id
+  findOne(id: number): Promise<Task | null> {
+    return this.repository.findOneBy({ taskId: id });
+  }
+
+  //update
+  async update(id: number, data: Partial<Task>): Promise<Task | null> {
+    const changes = Object.fromEntries(
+      Object.entries(data).filter(([, value]) => value !== undefined),
+    ) as Partial<Task>;
+
+    if (Object.keys(changes).length > 0) {
+      await this.repository.update(id, changes);
+    }
+
+    return this.findOne(id);
+  }
+
+  //delete
+  async remove(id: number): Promise<boolean> {
+    const result = await this.repository.delete(id);
+    return (result.affected ?? 0) > 0;
   }
 }

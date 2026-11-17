@@ -14,7 +14,7 @@ import {
   MAX_LIMIT,
   MIN_LIMIT,
   MIN_PAGE,
-} from '../constants/pagination.constants.js';
+} from '../../common/constants/pagination.constants.js';
 import type {
   FindProjectsOptions,
   ProjectSortField,

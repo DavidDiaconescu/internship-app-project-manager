@@ -16,7 +16,7 @@ export class Task {
   taskId: number;
 
   @Column({ type: 'varchar' })
-  taskTitle: string;
+  taskName: string;
 
   @Column({ type: 'varchar', nullable: true })
   taskDescription: string | null;
@@ -37,6 +37,6 @@ export class Task {
   @JoinColumn({ name: 'projectId' })
   project: Project;
 
-  @CreateDateColumn({ type: 'timestamptz' })
+  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;
 }

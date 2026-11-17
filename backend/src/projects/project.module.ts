@@ -10,5 +10,6 @@ import { ProjectRepo } from './repository/project.repository.js';
   imports: [TypeOrmModule.forFeature([Project])],
   controllers: [ProjectController],
   providers: [ProjectService, ProjectRepo],
+  exports: [ProjectService],
 })
 export class ProjectModule {}

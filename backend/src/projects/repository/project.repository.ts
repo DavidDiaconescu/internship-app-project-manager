@@ -9,7 +9,7 @@ import {
   MAX_LIMIT,
   MIN_LIMIT,
   MIN_PAGE,
-} from '../constants/pagination.constants.js';
+} from '../../common/constants/pagination.constants.js';
 
 // one page of projects + the total number of projects that match the search/filter
 export interface PaginatedProjects {
