@@ -12,7 +12,7 @@ import {
 } from '@nestjs/common';
 import { CreateTaskDto } from '../dto/create-task.dto.js';
 import { UpdateTaskDto } from '../dto/update-task.dto.js';
-import { TasksQueryDto } from '../dto/task-query.dto.js';
+import { TasksQueryDto } from '../dto/tasks-query.dto.js';
 import { Task } from '../entities/task.entity.js';
 import { TaskService } from '../service/task.service.js';
 import type { PaginatedTasks } from '../repository/task.repository.js';

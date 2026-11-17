@@ -37,6 +37,6 @@ export class Task {
   @JoinColumn({ name: 'projectId' })
   project: Project;
 
-  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
+  @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;
 }

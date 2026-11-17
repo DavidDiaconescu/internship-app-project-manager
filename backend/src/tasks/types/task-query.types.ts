@@ -1,5 +1,5 @@
 import { TaskStatus } from '../entities/task-status.enum.js';
-import type { SortOrder } from '../../projects/types/project-query.types.js';
+import type { SortOrder } from '../../common/types/sort-order.types.js';
 
 export type TaskSortField = 'taskName' | 'createdAt';
 

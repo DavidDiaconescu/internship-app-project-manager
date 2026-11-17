@@ -15,18 +15,17 @@ import {
   MIN_LIMIT,
   MIN_PAGE,
 } from '../../common/constants/pagination.constants.js';
+import { SORT_ORDERS } from '../../common/constants/sort-order.constants.js';
+import type { SortOrder } from '../../common/types/sort-order.types.js';
 import type {
   FindProjectsOptions,
   ProjectSortField,
-  SortOrder,
 } from '../types/project-query.types.js';
 
 export const PROJECT_SORT_FIELDS: readonly ProjectSortField[] = [
   'projectName',
   'createdAt',
 ];
-
-export const SORT_ORDERS: readonly SortOrder[] = ['ASC', 'DESC'];
 
 const trimIfString = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? value.trim() : value;

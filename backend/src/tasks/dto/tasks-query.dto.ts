@@ -15,8 +15,8 @@ import {
   MIN_LIMIT,
   MIN_PAGE,
 } from '../../common/constants/pagination.constants.js';
-import { SORT_ORDERS } from '../../projects/dto/projects-query.dto.js';
-import type { SortOrder } from '../../projects/types/project-query.types.js';
+import { SORT_ORDERS } from '../../common/constants/sort-order.constants.js';
+import type { SortOrder } from '../../common/types/sort-order.types.js';
 import type {
   FindTasksOptions,
   TaskSortField,
