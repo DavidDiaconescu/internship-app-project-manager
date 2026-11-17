@@ -1,0 +1,19 @@
+{
+  "name": "fullstack-internship-david-diaconescu",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "prepare": "husky"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://automatify@dev.azure.com/automatify/Full%20Stack%20Pre%20Employment%202026/_git/FullStack-Internship-David-Diaconescu"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "devDependencies": {
+    "husky": "^9.1.7"
+  }
+}
