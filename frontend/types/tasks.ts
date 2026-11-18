@@ -27,10 +27,25 @@ export type Task = {
     createdAt: string;
 };
 
+export type TaskInput = {
+    taskName: string;
+    taskDescription: string | null;
+    taskStatus: TaskStatus;
+    taskPriority: TaskPriority;
+    taskDueDate: string | null;
+};
+
 export type TaskFormValues = {
     taskName: string;
     taskDescription?: string;
     taskStatus: TaskStatus;
     taskPriority: TaskPriority;
     taskDueDate?: string;
+};
+
+export type PaginatedTasks = {
+    items: Task[];
+    total: number;
+    page: number;
+    limit: number;
 };

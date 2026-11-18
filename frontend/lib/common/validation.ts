@@ -1,0 +1,9 @@
+export const NAME_MAX = 100;
+export const DESCRIPTION_MAX = 500;
+
+export function validateName(name: string): string | null {
+    const trimmed = name.trim();
+    if (!trimmed) return 'Name is required.';
+    if (trimmed.length > NAME_MAX) return `Name must be at most ${NAME_MAX} characters.`;
+    return null;
+}
