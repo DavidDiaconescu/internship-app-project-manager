@@ -19,6 +19,7 @@ type ProjectCardProps = {
 
 export function ProjectCard({ project, isExpanded, tasks, onToggleExpanded, onEdit, onDelete }: ProjectCardProps) {
     const status = getStatusStyle(project.projectStatus);
+    const isReadOnly = project.projectStatus !== 'active';
 
     return (
         <article className="rounded-xl border border-zinc-200 bg-white p-4 transition-colors hover:border-zinc-300 sm:p-5">
@@ -82,7 +83,12 @@ export function ProjectCard({ project, isExpanded, tasks, onToggleExpanded, onEd
                             <dd className="font-medium text-zinc-900">#{project.projectId}</dd>
                         </div>
                     </dl>
-                    <ProjectTasks projectId={project.projectId} tasks={tasks} />
+                    <ProjectTasks
+                        projectId={project.projectId}
+                        tasks={tasks}
+                        isReadOnly={isReadOnly}
+                        projectStatusLabel={status.label}
+                    />
                 </>
             )}
         </article>

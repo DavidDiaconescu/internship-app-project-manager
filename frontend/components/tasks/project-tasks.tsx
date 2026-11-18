@@ -14,11 +14,13 @@ import type { Task, TaskFormValues } from '@/types/tasks';
 type ProjectTasksProps = {
     projectId: number;
     tasks: Task[];
+    isReadOnly: boolean;
+    projectStatusLabel: string;
 };
 
 type FormState = { mode: 'closed' } | { mode: 'create' } | { mode: 'edit'; task: Task };
 
-export function ProjectTasks({ projectId, tasks }: ProjectTasksProps) {
+export function ProjectTasks({ projectId, tasks, isReadOnly, projectStatusLabel }: ProjectTasksProps) {
     const [formState, setFormState] = useState<FormState>({ mode: 'closed' });
     const [formError, setFormError] = useState<string | null>(null);
     const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -78,15 +80,23 @@ export function ProjectTasks({ projectId, tasks }: ProjectTasksProps) {
                 <h3 className="text-sm font-semibold text-zinc-900">
                     Tasks <span className="font-normal text-zinc-500">({tasks.length})</span>
                 </h3>
-                <Button onClick={openCreate}>
-                    <Plus size={16} aria-hidden="true" />
-                    Add task
-                </Button>
+                {!isReadOnly && (
+                    <Button onClick={openCreate}>
+                        <Plus size={16} aria-hidden="true" />
+                        Add task
+                    </Button>
+                )}
             </div>
+
+            {isReadOnly && (
+                <p className="mb-3 rounded-lg bg-zinc-100 px-3 py-2 text-sm text-zinc-600">
+                    This project is {projectStatusLabel.toLowerCase()}. Tasks are read-only.
+                </p>
+            )}
 
             <ErrorMessage message={deleteError} className="mb-3" />
 
-            <TaskList tasks={tasks} onEdit={openEdit} onDelete={handleDelete} />
+            <TaskList tasks={tasks} isReadOnly={isReadOnly} onEdit={openEdit} onDelete={handleDelete} />
 
             <ReusableModal
                 isOpen={formState.mode !== 'closed'}

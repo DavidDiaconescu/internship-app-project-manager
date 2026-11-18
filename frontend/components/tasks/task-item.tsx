@@ -8,11 +8,12 @@ import type { Task, TaskStatus } from '@/types/tasks';
 
 type TaskItemProps = {
     task: Task;
+    isReadOnly: boolean;
     onEdit: (task: Task) => void;
     onDelete: (task: Task) => void;
 };
 
-export function TaskItem({ task, onEdit, onDelete }: TaskItemProps) {
+export function TaskItem({ task, isReadOnly, onEdit, onDelete }: TaskItemProps) {
     return (
         <article className="flex flex-col gap-3 rounded-lg border border-zinc-200 bg-zinc-50 p-3 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0 flex-1">
@@ -30,15 +31,17 @@ export function TaskItem({ task, onEdit, onDelete }: TaskItemProps) {
                 </div>
             </div>
 
-            <div className="flex shrink-0 items-center gap-1">
-                <IconButton icon={Pencil} label={`Edit ${task.taskName}`} onClick={() => onEdit(task)} />
-                <IconButton
-                    icon={Trash2}
-                    label={`Delete ${task.taskName}`}
-                    onClick={() => onDelete(task)}
-                    variant="danger"
-                />
-            </div>
+            {!isReadOnly && (
+                <div className="flex shrink-0 items-center gap-1">
+                    <IconButton icon={Pencil} label={`Edit ${task.taskName}`} onClick={() => onEdit(task)} />
+                    <IconButton
+                        icon={Trash2}
+                        label={`Delete ${task.taskName}`}
+                        onClick={() => onDelete(task)}
+                        variant="danger"
+                    />
+                </div>
+            )}
         </article>
     );
 }
