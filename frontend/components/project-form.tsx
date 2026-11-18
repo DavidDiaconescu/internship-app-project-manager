@@ -40,7 +40,6 @@ export function ProjectForm({ project, error, onClose, onSubmit }: ProjectFormPr
             return;
         }
 
-        // CHANGED
         startTransition(async () => {
             await onSubmit({
                 projectName: name.trim(),

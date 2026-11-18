@@ -2,6 +2,8 @@
 import type { Project } from '@/types/projects';
 import { CalendarDays, ChevronDown, Pencil, Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import { IconButton } from '@/components/icon-button';
+import { ProjectTasks } from '@/components/project-tasks';
 import { StatusBadge } from '@/components/status-badge';
 import { formatDate } from '@/lib/format-date';
 import { getStatusStyle } from '@/lib/project-status';
@@ -45,45 +47,39 @@ export function ProjectCard({ project, onEdit, onDelete }: ProjectCardProps) {
                 </p>
 
                 {isExpanded && (
-                    <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2 border-t border-zinc-100 pt-4 text-sm sm:grid-cols-3">
-                        <div>
-                            <dt className="text-zinc-500">Status</dt>
-                            <dd className="font-medium text-zinc-900">{status.label}</dd>
-                        </div>
-                        <div>
-                            <dt className="text-zinc-500">Created</dt>
-                            <dd className="font-medium text-zinc-900">
-                                {formatDate(project.createdAt, { withTime: true })}
-                            </dd>
-                        </div>
-                        <div>
-                            <dt className="text-zinc-500">Project ID</dt>
-                            <dd className="font-medium text-zinc-900">#{project.projectId}</dd>
-                        </div>
-                    </dl>
+                    <>
+                        <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2 border-t border-zinc-100 pt-4 text-sm sm:grid-cols-3">
+                            <div>
+                                <dt className="text-zinc-500">Status</dt>
+                                <dd className="font-medium text-zinc-900">{status.label}</dd>
+                            </div>
+                            <div>
+                                <dt className="text-zinc-500">Created</dt>
+                                <dd className="font-medium text-zinc-900">
+                                    {formatDate(project.createdAt, { withTime: true })}
+                                </dd>
+                            </div>
+                            <div>
+                                <dt className="text-zinc-500">Project ID</dt>
+                                <dd className="font-medium text-zinc-900">#{project.projectId}</dd>
+                            </div>
+                        </dl>
+                        <ProjectTasks projectId={project.projectId} tasks={[]} />
+                    </>
                 )}
             </div>
 
             <div className="flex shrink-0 items-center gap-2">
-                <StatusBadge status={project.projectStatus} />
+                <StatusBadge style={status} />
 
-                <button
-                    type="button"
-                    onClick={() => onEdit(project)}
-                    aria-label={`Edit ${project.projectName}`}
-                    className="flex size-9 items-center justify-center rounded-lg text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 focus-visible:outline-2 focus-visible:outline-teal-900"
-                >
-                    <Pencil size={16} aria-hidden="true" />
-                </button>
+                <IconButton icon={Pencil} label={`Edit ${project.projectName}`} onClick={() => onEdit(project)} />
 
-                <button
-                    type="button"
+                <IconButton
+                    icon={Trash2}
+                    label={`Delete ${project.projectName}`}
                     onClick={() => onDelete(project)}
-                    aria-label={`Delete ${project.projectName}`}
-                    className="flex size-9 items-center justify-center rounded-lg text-zinc-500 transition-colors hover:bg-red-50 hover:text-red-700 focus-visible:outline-2 focus-visible:outline-red-700"
-                >
-                    <Trash2 size={16} aria-hidden="true" />
-                </button>
+                    variant="danger"
+                />
             </div>
         </article>
     );
