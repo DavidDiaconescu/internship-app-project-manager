@@ -5,6 +5,7 @@ import {
   JoinColumn,
   ManyToOne,
   PrimaryGeneratedColumn,
+  Index,
 } from 'typeorm';
 import { Project } from '../../projects/entities/project.entity.js';
 import { TaskPriority } from './task-priority.enum.js';
@@ -31,6 +32,7 @@ export class Task {
   taskDueDate: string | null;
 
   @Column()
+  @Index()
   projectId: number;
 
   @ManyToOne(() => Project, { nullable: false, onDelete: 'CASCADE' })

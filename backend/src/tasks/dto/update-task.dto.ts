@@ -1,9 +1,10 @@
 import {
-  IsDateString,
   IsEnum,
+  IsISO8601,
   IsNotEmpty,
   IsOptional,
   IsString,
+  Matches,
   MaxLength,
   ValidateIf,
 } from 'class-validator';
@@ -39,6 +40,12 @@ export class UpdateTaskDto {
   taskPriority?: TaskPriority;
 
   @IsOptional()
-  @IsDateString({}, { message: 'Task due date must be a valid date' })
+  @IsISO8601(
+    { strict: true },
+    { message: 'Task due date must be a valid date' },
+  )
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, {
+    message: 'Task due date must be in YYYY-MM-DD format',
+  })
   taskDueDate?: string;
 }

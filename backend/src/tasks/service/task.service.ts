@@ -18,13 +18,11 @@ export class TaskService {
     private readonly projectService: ProjectService,
   ) {}
 
-  // create
   async create(projectId: number, dto: CreateTaskDto): Promise<Task> {
     await this.assertProjectIsActive(projectId);
     return this.taskRepo.create(projectId, dto);
   }
 
-  // read all
   async findAll(
     projectId: number,
     options: FindTasksOptions = {},
@@ -33,7 +31,6 @@ export class TaskService {
     return this.taskRepo.findAll({ ...options, projectId });
   }
 
-  // read one
   async findOne(id: number): Promise<Task> {
     const found = await this.taskRepo.findOne(id);
     if (!found) {
@@ -42,28 +39,19 @@ export class TaskService {
     return found;
   }
 
-  // update
   async update(id: number, dto: UpdateTaskDto): Promise<Task> {
     const task = await this.findOne(id);
     await this.assertProjectIsActive(task.projectId);
-    const updated = await this.taskRepo.update(id, dto);
-    if (!updated) {
-      throw new NotFoundException(`Task with id ${id} not found`);
-    }
-    return updated;
+    await this.taskRepo.update(id, dto);
+    return this.findOne(id);
   }
 
-  // delete
   async remove(id: number): Promise<void> {
     const task = await this.findOne(id);
     await this.assertProjectIsActive(task.projectId);
-    const deleted = await this.taskRepo.remove(id);
-    if (!deleted) {
-      throw new NotFoundException(`Task with id ${id} not found`);
-    }
+    await this.taskRepo.remove(id);
   }
 
-  // project status constraint
   private async assertProjectIsActive(projectId: number): Promise<void> {
     const project = await this.projectService.findOne(projectId);
     if (project.projectStatus !== ProjectStatus.ACTIVE) {

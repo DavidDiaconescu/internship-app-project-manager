@@ -21,8 +21,7 @@ import type { PaginatedTasks } from '../repository/task.repository.js';
 export class TaskController {
   constructor(private readonly taskService: TaskService) {}
 
-  //GET /projects/:projectId/tasks
-  //example: GET /projects/3/tasks?search=login&status=to_do&sortBy=taskName&sortOrder=asc&page=1&limit=10
+  // example: GET /projects/3/tasks?search=login&status=to_do&sortBy=taskName&sortOrder=asc&page=1&limit=10
   @Get('projects/:projectId/tasks')
   findAll(
     @Param('projectId', ParseIntPipe) projectId: number,
@@ -31,15 +30,13 @@ export class TaskController {
     return this.taskService.findAll(projectId, query);
   }
 
-  //GET /tasks/:id
-  //example: GET /tasks/12
+  // example: GET /tasks/12
   @Get('tasks/:id')
   findOne(@Param('id', ParseIntPipe) id: number): Promise<Task> {
     return this.taskService.findOne(id);
   }
 
-  //POST /projects/:projectId/tasks
-  //example: POST /projects/3/tasks
+  // example: POST /projects/3/tasks
   @Post('projects/:projectId/tasks')
   create(
     @Param('projectId', ParseIntPipe) projectId: number,
@@ -48,8 +45,7 @@ export class TaskController {
     return this.taskService.create(projectId, createTaskDto);
   }
 
-  //PATCH /tasks/:id
-  //example: PATCH /tasks/12
+  // example: PATCH /tasks/12
   @Patch('tasks/:id')
   update(
     @Param('id', ParseIntPipe) id: number,
@@ -58,8 +54,7 @@ export class TaskController {
     return this.taskService.update(id, updateTaskDto);
   }
 
-  //DELETE /tasks/:id
-  //example: DELETE /tasks/12
+  // example: DELETE /tasks/12
   @Delete('tasks/:id')
   @HttpCode(204)
   remove(@Param('id', ParseIntPipe) id: number): Promise<void> {

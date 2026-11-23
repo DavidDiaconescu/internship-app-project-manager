@@ -25,13 +25,11 @@ export class TaskRepo {
     private readonly repository: Repository<Task>,
   ) {}
 
-  //create
   create(projectId: number, data: Partial<Task>): Promise<Task> {
     const task = this.repository.create({ ...data, projectId });
     return this.repository.save(task);
   }
 
-  //read
   async findAll(options: FindTasksOptions = {}): Promise<PaginatedTasks> {
     const {
       projectId,
@@ -41,6 +39,7 @@ export class TaskRepo {
       sortOrder = 'DESC',
     } = options;
 
+    // safety net: TasksQueryDto already validates page and limit
     const page = Math.max(MIN_PAGE, Math.floor(options.page ?? DEFAULT_PAGE));
     const limit = Math.min(
       MAX_LIMIT,
@@ -77,13 +76,11 @@ export class TaskRepo {
     return { items, total, page, limit };
   }
 
-  //find by id
   findOne(id: number): Promise<Task | null> {
     return this.repository.findOneBy({ taskId: id });
   }
 
-  //update
-  async update(id: number, data: Partial<Task>): Promise<Task | null> {
+  async update(id: number, data: Partial<Task>): Promise<void> {
     const changes = Object.fromEntries(
       Object.entries(data).filter(([, value]) => value !== undefined),
     ) as Partial<Task>;
@@ -91,13 +88,9 @@ export class TaskRepo {
     if (Object.keys(changes).length > 0) {
       await this.repository.update(id, changes);
     }
-
-    return this.findOne(id);
   }
 
-  //delete
-  async remove(id: number): Promise<boolean> {
-    const result = await this.repository.delete(id);
-    return (result.affected ?? 0) > 0;
+  async remove(id: number): Promise<void> {
+    await this.repository.delete(id);
   }
 }
