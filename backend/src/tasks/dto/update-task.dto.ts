@@ -25,7 +25,7 @@ export class UpdateTaskDto {
   @MaxLength(500, {
     message: 'Task description must be less than 500 characters',
   })
-  taskDescription?: string;
+  taskDescription?: string | null;
 
   @ValidateIf((_, value) => value !== undefined)
   @IsEnum(TaskStatus, {
@@ -47,5 +47,5 @@ export class UpdateTaskDto {
   @Matches(/^\d{4}-\d{2}-\d{2}$/, {
     message: 'Task due date must be in YYYY-MM-DD format',
   })
-  taskDueDate?: string;
+  taskDueDate?: string | null;
 }
