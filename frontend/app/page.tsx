@@ -13,16 +13,17 @@ type PageProps = {
 type ExpandedProject = {
     expandedProjectId?: number;
     tasks: Task[];
+    totalTasks: number;
 };
 
 async function loadExpandedProject(projectId: number | undefined): Promise<ExpandedProject> {
-    if (projectId === undefined) return { tasks: [] };
+    if (projectId === undefined) return { tasks: [], totalTasks: 0 };
 
     try {
         const data = await listTasks(projectId);
-        return { expandedProjectId: projectId, tasks: data.items };
+        return { expandedProjectId: projectId, tasks: data.items, totalTasks: data.total };
     } catch (e) {
-        if (e instanceof ApiError && e.status === 404) return { tasks: [] };
+        if (e instanceof ApiError && e.status === 404) return { tasks: [], totalTasks: 0 };
         throw e;
     }
 }
@@ -40,6 +41,7 @@ async function ProjectsSection({ searchParams }: PageProps) {
             query={query}
             expandedProjectId={expanded.expandedProjectId}
             tasks={expanded.tasks}
+            totalTasks={expanded.totalTasks}
         />
     );
 }

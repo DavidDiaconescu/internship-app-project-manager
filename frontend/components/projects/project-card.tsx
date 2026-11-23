@@ -6,20 +6,29 @@ import { IconButton } from '@/components/common/icon-button';
 import { ProjectTasks } from '@/components/tasks/project-tasks';
 import { StatusBadge } from '@/components/common/status-badge';
 import { formatDate } from '@/lib/common/format-date';
-import { getStatusStyle } from '@/lib/projects/project-status';
+import { getStatusStyle, isProjectActive } from '@/lib/projects/project-status';
 
 type ProjectCardProps = {
     project: Project;
     isExpanded: boolean;
     tasks: Task[];
+    totalTasks: number;
     onToggleExpanded: (projectId: number) => void;
     onEdit: (project: Project) => void;
     onDelete: (project: Project) => void;
 };
 
-export function ProjectCard({ project, isExpanded, tasks, onToggleExpanded, onEdit, onDelete }: ProjectCardProps) {
+export function ProjectCard({
+    project,
+    isExpanded,
+    tasks,
+    totalTasks,
+    onToggleExpanded,
+    onEdit,
+    onDelete,
+}: ProjectCardProps) {
     const status = getStatusStyle(project.projectStatus);
-    const isReadOnly = project.projectStatus !== 'active';
+    const isReadOnly = !isProjectActive(project);
 
     return (
         <article className="rounded-xl border border-zinc-200 bg-white p-4 transition-colors hover:border-zinc-300 sm:p-5">
@@ -86,6 +95,7 @@ export function ProjectCard({ project, isExpanded, tasks, onToggleExpanded, onEd
                     <ProjectTasks
                         projectId={project.projectId}
                         tasks={tasks}
+                        totalTasks={totalTasks}
                         isReadOnly={isReadOnly}
                         projectStatusLabel={status.label}
                     />

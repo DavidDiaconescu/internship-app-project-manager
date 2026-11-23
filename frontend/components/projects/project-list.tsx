@@ -8,6 +8,7 @@ type ProjectListProps = {
     projects: Project[];
     expandedProjectId?: number;
     tasks: Task[];
+    totalTasks: number;
     onToggleExpanded: (projectId: number) => void;
     onEdit: (project: Project) => void;
     onDelete: (project: Project) => void;
@@ -18,6 +19,7 @@ export function ProjectList({
     projects,
     expandedProjectId,
     tasks,
+    totalTasks,
     onToggleExpanded,
     onEdit,
     onDelete,
@@ -44,6 +46,7 @@ export function ProjectList({
                             project={project}
                             isExpanded={isExpanded}
                             tasks={isExpanded ? tasks : []}
+                            totalTasks={isExpanded ? totalTasks : 0}
                             onToggleExpanded={onToggleExpanded}
                             onEdit={onEdit}
                             onDelete={onDelete}

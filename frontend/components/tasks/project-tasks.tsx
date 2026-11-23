@@ -14,13 +14,14 @@ import type { Task, TaskFormValues } from '@/types/tasks';
 type ProjectTasksProps = {
     projectId: number;
     tasks: Task[];
+    totalTasks: number;
     isReadOnly: boolean;
     projectStatusLabel: string;
 };
 
 type FormState = { mode: 'closed' } | { mode: 'create' } | { mode: 'edit'; task: Task };
 
-export function ProjectTasks({ projectId, tasks, isReadOnly, projectStatusLabel }: ProjectTasksProps) {
+export function ProjectTasks({ projectId, tasks, totalTasks, isReadOnly, projectStatusLabel }: ProjectTasksProps) {
     const [formState, setFormState] = useState<FormState>({ mode: 'closed' });
     const [formError, setFormError] = useState<string | null>(null);
     const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -78,7 +79,7 @@ export function ProjectTasks({ projectId, tasks, isReadOnly, projectStatusLabel 
         <section className="mt-4 border-t border-zinc-100 pt-4" aria-label="Project tasks">
             <div className="mb-3 flex items-center justify-between gap-3">
                 <h3 className="text-sm font-semibold text-zinc-900">
-                    Tasks <span className="font-normal text-zinc-500">({tasks.length})</span>
+                    Tasks <span className="font-normal text-zinc-500">({totalTasks})</span>
                 </h3>
                 {!isReadOnly && (
                     <Button onClick={openCreate}>

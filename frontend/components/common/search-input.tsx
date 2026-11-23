@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import { Search } from 'lucide-react';
 
 type SearchInputProps = {
@@ -14,12 +14,31 @@ const DEBOUNCE_MS = 300;
 
 export function SearchInput({ value, label, placeholder = 'Search by name…', onSearch }: SearchInputProps) {
     const [text, setText] = useState(value);
+    const [prevValue, setPrevValue] = useState(value);
+    const [sentValue, setSentValue] = useState(value);
     const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+    useEffect(() => {
+        return () => {
+            if (timerRef.current) clearTimeout(timerRef.current);
+        };
+    }, []);
+
+    if (value !== prevValue) {
+        setPrevValue(value);
+        if (value !== sentValue) {
+            setText(value);
+            setSentValue(value);
+        }
+    }
 
     function handleChange(next: string) {
         setText(next);
         if (timerRef.current) clearTimeout(timerRef.current);
-        timerRef.current = setTimeout(() => onSearch(next.trim()), DEBOUNCE_MS);
+        timerRef.current = setTimeout(() => {
+            setSentValue(next.trim());
+            onSearch(next.trim());
+        }, DEBOUNCE_MS);
     }
 
     return (

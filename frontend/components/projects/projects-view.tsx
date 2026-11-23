@@ -18,11 +18,12 @@ type ProjectsViewProps = {
     query: ProjectsQuery;
     expandedProjectId?: number;
     tasks: Task[];
+    totalTasks: number;
 };
 
 type FormState = { mode: 'closed' } | { mode: 'create' } | { mode: 'edit'; project: Project };
 
-export function ProjectsView({ projects, query, expandedProjectId, tasks }: ProjectsViewProps) {
+export function ProjectsView({ projects, query, expandedProjectId, tasks, totalTasks }: ProjectsViewProps) {
     const { toggleExpanded } = useExpandedProject();
     const [formState, setFormState] = useState<FormState>({ mode: 'closed' });
     const [formError, setFormError] = useState<string | null>(null);
@@ -89,6 +90,7 @@ export function ProjectsView({ projects, query, expandedProjectId, tasks }: Proj
                     projects={projects}
                     expandedProjectId={expandedProjectId}
                     tasks={tasks}
+                    totalTasks={totalTasks}
                     onToggleExpanded={toggleExpanded}
                     onCreate={openCreate}
                     onEdit={openEdit}
@@ -115,7 +117,11 @@ export function ProjectsView({ projects, query, expandedProjectId, tasks }: Proj
             <ConfirmDialog
                 isOpen={projectToDelete !== null}
                 title="Delete project"
-                message={projectToDelete ? `Delete "${projectToDelete.projectName}"? This can't be undone.` : ''}
+                message={
+                    projectToDelete
+                        ? `Delete "${projectToDelete.projectName}" and all its tasks? This can't be undone.`
+                        : ''
+                }
                 confirmLabel="Delete"
                 pendingLabel="Deleting…"
                 isPending={isDeleting}
