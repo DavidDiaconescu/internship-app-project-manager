@@ -10,12 +10,16 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { ProjectStatus } from '../../projects/entities/project-status.enum.js';
+import { TaskStatus } from '../entities/task-status.enum.js';
+import { SetTaskLabelsDto } from '../dto/set-task-labels.dto.js';
+import { LabelService } from '../../labels/service/label.service.js';
 
 @Injectable()
 export class TaskService {
   constructor(
     private readonly taskRepo: TaskRepo,
     private readonly projectService: ProjectService,
+    private readonly labelService: LabelService,
   ) {}
 
   async create(projectId: number, dto: CreateTaskDto): Promise<Task> {
@@ -50,6 +54,39 @@ export class TaskService {
     const task = await this.findOne(id);
     await this.assertProjectIsActive(task.projectId);
     await this.taskRepo.remove(id);
+  }
+
+  async setLabels(id: number, dto: SetTaskLabelsDto): Promise<Task> {
+    const task = await this.findOne(id);
+    await this.assertProjectIsActive(task.projectId);
+
+    if (task.taskStatus === TaskStatus.DONE) {
+      throw new BadRequestException('Labels cannot be changed on done tasks');
+    }
+
+    const labels =
+      dto.labelIds.length > 0
+        ? await this.labelService.findByIds(dto.labelIds)
+        : [];
+
+    const foundIds = labels.map((label) => label.labelId);
+    const missingIds = dto.labelIds.filter(
+      (labelId) => !foundIds.includes(labelId),
+    );
+    if (missingIds.length > 0) {
+      throw new NotFoundException(
+        `Labels with ids ${missingIds.join(', ')} not found`,
+      );
+    }
+
+    if (labels.some((label) => label.projectId !== task.projectId)) {
+      throw new BadRequestException(
+        'Labels must belong to the same project as the task',
+      );
+    }
+
+    await this.taskRepo.setLabels(id, dto.labelIds);
+    return this.findOne(id);
   }
 
   private async assertProjectIsActive(projectId: number): Promise<void> {

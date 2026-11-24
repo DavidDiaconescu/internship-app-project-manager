@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { FindOptionsOrder, FindOptionsWhere, ILike, Repository } from 'typeorm';
 import { Task } from '../entities/task.entity.js';
+import type { Label } from '../../labels/entities/label.entity.js';
 import type { FindTasksOptions } from '../types/task-query.types.js';
 import {
   DEFAULT_LIMIT,
@@ -92,5 +93,22 @@ export class TaskRepo {
 
   async remove(id: number): Promise<void> {
     await this.repository.delete(id);
+  }
+
+  async setLabels(taskId: number, labelIds: number[]): Promise<void> {
+    await this.repository.manager.transaction(async (manager) => {
+      const relation = manager
+        .createQueryBuilder()
+        .relation(Task, 'labels')
+        .of(taskId);
+
+      const current = await relation.loadMany<Label>();
+      const currentIds = current.map((label) => label.labelId);
+
+      await relation.addAndRemove(
+        labelIds.filter((id) => !currentIds.includes(id)),
+        currentIds.filter((id) => !labelIds.includes(id)),
+      );
+    });
   }
 }

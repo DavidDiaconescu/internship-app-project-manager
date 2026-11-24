@@ -3,10 +3,12 @@ import {
   CreateDateColumn,
   Entity,
   JoinColumn,
+  ManyToMany,
   ManyToOne,
   PrimaryGeneratedColumn,
   Index,
 } from 'typeorm';
+import { Label } from '../../labels/entities/label.entity.js';
 import { Project } from '../../projects/entities/project.entity.js';
 import { TaskPriority } from './task-priority.enum.js';
 import { TaskStatus } from './task-status.enum.js';
@@ -38,6 +40,9 @@ export class Task {
   @ManyToOne(() => Project, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn({ name: 'projectId' })
   project: Project;
+
+  @ManyToMany(() => Label, (label) => label.tasks)
+  labels: Label[];
 
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;
