@@ -9,17 +9,17 @@ import {
 @Entity('project')
 export class Project {
   @PrimaryGeneratedColumn()
-  projectId!: number;
+  projectId: number;
 
   @Column({ type: 'varchar' })
-  projectName!: string;
+  projectName: string;
 
   @Column({ type: 'varchar', nullable: true })
-  projectDescription!: string | null;
+  projectDescription: string | null;
 
   @Column({ type: 'enum', enum: ProjectStatus, default: ProjectStatus.ACTIVE })
-  projectStatus!: ProjectStatus;
+  projectStatus: ProjectStatus;
 
   @CreateDateColumn({ type: 'timestamptz' })
-  createdAt!: Date;
+  createdAt: Date;
 }

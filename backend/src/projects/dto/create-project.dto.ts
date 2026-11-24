@@ -25,6 +25,8 @@ export class CreateProjectDto {
   projectDescription?: string;
 
   @IsOptional()
-  @IsEnum(ProjectStatus, { message: 'Invalid project status' })
+  @IsEnum(ProjectStatus, {
+    message: 'Project status must be one of: active, archived, completed',
+  })
   projectStatus?: ProjectStatus;
 }

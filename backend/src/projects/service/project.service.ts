@@ -12,7 +12,6 @@ import type { FindProjectsOptions } from '../types/project-query.types.js';
 export class ProjectService {
   constructor(private readonly projectRepo: ProjectRepo) {}
 
-  // create
   async create(dto: CreateProjectDto): Promise<Project> {
     return this.projectRepo.create(dto);
   }

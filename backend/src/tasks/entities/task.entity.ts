@@ -1,0 +1,44 @@
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  JoinColumn,
+  ManyToOne,
+  PrimaryGeneratedColumn,
+  Index,
+} from 'typeorm';
+import { Project } from '../../projects/entities/project.entity.js';
+import { TaskPriority } from './task-priority.enum.js';
+import { TaskStatus } from './task-status.enum.js';
+
+@Entity('task')
+export class Task {
+  @PrimaryGeneratedColumn()
+  taskId: number;
+
+  @Column({ type: 'varchar' })
+  taskName: string;
+
+  @Column({ type: 'varchar', nullable: true })
+  taskDescription: string | null;
+
+  @Column({ type: 'enum', enum: TaskStatus, default: TaskStatus.TO_DO })
+  taskStatus: TaskStatus;
+
+  @Column({ type: 'enum', enum: TaskPriority, default: TaskPriority.LOW })
+  taskPriority: TaskPriority;
+
+  @Column({ type: 'date', nullable: true })
+  taskDueDate: string | null;
+
+  @Column()
+  @Index()
+  projectId: number;
+
+  @ManyToOne(() => Project, { nullable: false, onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'projectId' })
+  project: Project;
+
+  @CreateDateColumn({ type: 'timestamptz' })
+  createdAt: Date;
+}

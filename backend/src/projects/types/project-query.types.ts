@@ -1,4 +1,5 @@
 import { ProjectStatus } from '../entities/project-status.enum.js';
+import type { SortOrder } from '../../common/types/sort-order.types.js';
 
 // shared types for the project list query.
 // they live here (not in the repository) so the HTTP layer (DTO) doesn't depend on the persistence layer;
@@ -6,7 +7,6 @@ import { ProjectStatus } from '../entities/project-status.enum.js';
 
 // the only fields the list can be sorted by (requirement: name and creation date)
 export type ProjectSortField = 'projectName' | 'createdAt';
-export type SortOrder = 'ASC' | 'DESC';
 
 // everything the project list can receive: search, filter, sort and pagination.
 // every field is optional, so they can be combined in any way
