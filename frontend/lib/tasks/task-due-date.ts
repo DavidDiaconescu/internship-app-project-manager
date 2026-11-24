@@ -1,0 +1,23 @@
+import type { TaskStatus } from '@/types/tasks';
+
+export type DueDateState = 'overdue' | 'soon' | 'upcoming';
+
+const SOON_DAYS = 3;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+export const DUE_DATE_CLASSES: Record<DueDateState, string> = {
+    overdue: 'bg-red-50 text-red-800',
+    soon: 'bg-amber-50 text-amber-800',
+    upcoming: 'bg-zinc-100 text-zinc-700',
+};
+
+export function getDueDateState(dueDate: string, status: TaskStatus): DueDateState {
+    if (status === 'done') return 'upcoming';
+
+    const today = Date.parse(new Date().toISOString().slice(0, 10));
+    const daysLeft = (Date.parse(dueDate) - today) / DAY_MS;
+
+    if (daysLeft < 0) return 'overdue';
+    if (daysLeft <= SOON_DAYS) return 'soon';
+    return 'upcoming';
+}

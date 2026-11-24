@@ -1,0 +1,65 @@
+import { CalendarDays, Pencil, Trash2 } from 'lucide-react';
+import { IconButton } from '@/components/common/icon-button';
+import { StatusBadge } from '@/components/common/status-badge';
+import { formatDate } from '@/lib/common/format-date';
+import { DUE_DATE_CLASSES, getDueDateState } from '@/lib/tasks/task-due-date';
+import { getTaskPriorityStyle, getTaskStatusStyle } from '@/lib/tasks/task-status';
+import type { Task, TaskStatus } from '@/types/tasks';
+
+type TaskItemProps = {
+    task: Task;
+    isReadOnly: boolean;
+    onEdit: (task: Task) => void;
+    onDelete: (task: Task) => void;
+};
+
+export function TaskItem({ task, isReadOnly, onEdit, onDelete }: TaskItemProps) {
+    return (
+        <article className="flex flex-col gap-3 rounded-lg border border-zinc-200 bg-zinc-50 p-3 sm:flex-row sm:items-start sm:justify-between">
+            <div className="min-w-0 flex-1">
+                <h3 className="truncate text-sm font-medium text-zinc-900">{task.taskName}</h3>
+
+                {task.taskDescription && (
+                    <p className="mt-1 line-clamp-2 text-sm text-zinc-600">{task.taskDescription}</p>
+                )}
+
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <StatusBadge style={getTaskStatusStyle(task.taskStatus)} />
+                    <StatusBadge style={getTaskPriorityStyle(task.taskPriority)} />
+
+                    {task.taskDueDate && <DueDate dueDate={task.taskDueDate} status={task.taskStatus} />}
+                </div>
+            </div>
+
+            {!isReadOnly && (
+                <div className="flex shrink-0 items-center gap-1">
+                    <IconButton icon={Pencil} label={`Edit ${task.taskName}`} onClick={() => onEdit(task)} />
+                    <IconButton
+                        icon={Trash2}
+                        label={`Delete ${task.taskName}`}
+                        onClick={() => onDelete(task)}
+                        variant="danger"
+                    />
+                </div>
+            )}
+        </article>
+    );
+}
+
+type DueDateProps = {
+    dueDate: string;
+    status: TaskStatus;
+};
+
+function DueDate({ dueDate, status }: DueDateProps) {
+    const state = getDueDateState(dueDate, status);
+
+    return (
+        <span
+            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${DUE_DATE_CLASSES[state]}`}
+        >
+            <CalendarDays size={14} aria-hidden="true" />
+            {state === 'overdue' ? 'Overdue' : 'Due'} {formatDate(dueDate)}
+        </span>
+    );
+}
