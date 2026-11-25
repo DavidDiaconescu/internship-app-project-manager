@@ -26,6 +26,11 @@ export function parseProjectsQuery(raw: RawSearchParams): ProjectsQuery {
     };
 }
 
+export function parseExpandedProjectId(raw: RawSearchParams): number | undefined {
+    const expanded = Number(first(raw.expanded));
+    return Number.isInteger(expanded) && expanded >= 1 ? expanded : undefined;
+}
+
 export function toSearchParams(query: ProjectsQuery): URLSearchParams {
     const params = new URLSearchParams();
     if (query.search) params.set('search', query.search);

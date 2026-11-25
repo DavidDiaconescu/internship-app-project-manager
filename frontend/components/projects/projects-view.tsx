@@ -1,22 +1,30 @@
 'use client';
 
 import { useState, useTransition } from 'react';
-import { AppHeader } from '@/components/app-header';
-import { ProjectList } from '@/components/project-list';
-import { ProjectFormDialog } from '@/components/project-form-dialog';
-import { ConfirmDialog } from '@/components/confirm-dialog';
-import { createProjectAction, deleteProjectAction, updateProjectAction } from '@/lib/projects.actions';
-import { ProjectToolbar } from '@/components/project-toolbar';
+import { AppHeader } from '@/components/general/app-header';
+import { ProjectList } from '@/components/projects/project-list';
+import { ProjectForm } from '@/components/projects/project-form';
+import { ErrorMessage } from '@/components/common/error-message';
+import { ReusableModal } from '@/components/common/reusable-modal';
+import { ConfirmDialog } from '@/components/common/confirm-dialog';
+import { createProjectAction, deleteProjectAction, updateProjectAction } from '@/lib/projects/projects.actions';
+import { ProjectToolbar } from '@/components/projects/project-toolbar';
+import { useExpandedProject } from '@/lib/projects/use-expanded-project';
 import type { Project, ProjectFormValues, ProjectsQuery } from '@/types/projects';
+import type { Task } from '@/types/tasks';
 
 type ProjectsViewProps = {
     projects: Project[];
     query: ProjectsQuery;
+    expandedProjectId?: number;
+    tasks: Task[];
+    totalTasks: number;
 };
 
 type FormState = { mode: 'closed' } | { mode: 'create' } | { mode: 'edit'; project: Project };
 
-export function ProjectsView({ projects, query }: ProjectsViewProps) {
+export function ProjectsView({ projects, query, expandedProjectId, tasks, totalTasks }: ProjectsViewProps) {
+    const { toggleExpanded } = useExpandedProject();
     const [formState, setFormState] = useState<FormState>({ mode: 'closed' });
     const [formError, setFormError] = useState<string | null>(null);
     const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -38,7 +46,6 @@ export function ProjectsView({ projects, query }: ProjectsViewProps) {
         setFormError(null);
     }
 
-    // CHANGED
     async function handleSubmit(values: ProjectFormValues): Promise<void> {
         const result =
             formState.mode === 'edit'
@@ -78,27 +85,43 @@ export function ProjectsView({ projects, query }: ProjectsViewProps) {
             <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
                 <ProjectToolbar query={query} />
 
-                {deleteError && (
-                    <p className="mb-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
-                        {deleteError}
-                    </p>
-                )}
-                <ProjectList projects={projects} onCreate={openCreate} onEdit={openEdit} onDelete={handleDelete} />
+                <ErrorMessage message={deleteError} className="mb-4" />
+                <ProjectList
+                    projects={projects}
+                    expandedProjectId={expandedProjectId}
+                    tasks={tasks}
+                    totalTasks={totalTasks}
+                    onToggleExpanded={toggleExpanded}
+                    onCreate={openCreate}
+                    onEdit={openEdit}
+                    onDelete={handleDelete}
+                />
             </main>
 
-            {/* CHANGED */}
-            <ProjectFormDialog
+            <ReusableModal
                 isOpen={formState.mode !== 'closed'}
-                project={formState.mode === 'edit' ? formState.project : null}
-                error={formError}
                 onClose={closeForm}
-                onSubmit={handleSubmit}
-            />
+                title={formState.mode === 'edit' ? 'Edit project' : 'New project'}
+                description={
+                    formState.mode === 'edit' ? 'Update the project details.' : 'Add a name and optional details.'
+                }
+            >
+                <ProjectForm
+                    project={formState.mode === 'edit' ? formState.project : null}
+                    error={formError}
+                    onClose={closeForm}
+                    onSubmit={handleSubmit}
+                />
+            </ReusableModal>
 
             <ConfirmDialog
                 isOpen={projectToDelete !== null}
                 title="Delete project"
-                message={projectToDelete ? `Delete "${projectToDelete.projectName}"? This can't be undone.` : ''}
+                message={
+                    projectToDelete
+                        ? `Delete "${projectToDelete.projectName}" and all its tasks? This can't be undone.`
+                        : ''
+                }
                 confirmLabel="Delete"
                 pendingLabel="Deleting…"
                 isPending={isDeleting}

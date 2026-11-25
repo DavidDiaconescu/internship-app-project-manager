@@ -1,12 +1,8 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
-import { ApiError, createProject, deleteProject, updateProject } from '@/lib/projects.service';
+import { run, type ActionResult } from '@/lib/common/action-result';
+import { createProject, deleteProject, updateProject } from '@/lib/projects/projects.service';
 import type { ProjectFormValues, ProjectInput } from '@/types/projects';
-
-export type ActionResult = {
-    error?: string;
-};
 
 function toInput(values: ProjectFormValues): ProjectInput {
     return {
@@ -14,19 +10,6 @@ function toInput(values: ProjectFormValues): ProjectInput {
         projectDescription: values.projectDescription ?? null,
         projectStatus: values.projectStatus,
     };
-}
-
-async function run(op: () => Promise<unknown>): Promise<ActionResult> {
-    try {
-        await op();
-    } catch (e) {
-        if (e instanceof ApiError && (e.status === 400 || e.status === 404)) {
-            return { error: e.message };
-        }
-        throw e;
-    }
-    revalidatePath('/');
-    return {};
 }
 
 export async function createProjectAction(v: ProjectFormValues): Promise<ActionResult> {

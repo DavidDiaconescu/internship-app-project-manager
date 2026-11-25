@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { X } from 'lucide-react';
+import { IconButton } from '@/components/common/icon-button';
 
 type ReusableModalProps = {
     isOpen: boolean;
@@ -43,18 +44,11 @@ export function ReusableModal({ isOpen, onClose, title, description, children }:
                         </h2>
                         {description && <p className="mt-1 text-sm text-zinc-600">{description}</p>}
                     </div>
-                    <button
-                        type="button"
-                        onClick={onClose}
-                        aria-label="Close"
-                        className="flex size-9 items-center justify-center rounded-lg text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 focus-visible:outline-2 focus-visible:outline-teal-900"
-                    >
-                        <X size={18} aria-hidden="true" />
-                    </button>
+                    <IconButton icon={X} label="Close" onClick={onClose} iconSize={18} />
                 </div>
             )}
 
-            {children}
+            {isOpen && children}
         </dialog>
     );
 }
