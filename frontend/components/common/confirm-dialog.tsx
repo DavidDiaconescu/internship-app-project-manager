@@ -1,7 +1,7 @@
 'use client';
 
-import { ReusableModal } from '@/components/reusable-modal';
-import { Button } from '@/components/button';
+import { ReusableModal } from '@/components/common/reusable-modal';
+import { Button } from '@/components/common/button';
 
 type ConfirmDialogProps = {
     isOpen: boolean;

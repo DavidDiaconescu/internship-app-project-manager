@@ -1,12 +1,10 @@
-import { getStatusStyle } from '@/lib/project-status';
+import type { BadgeStyle } from '@/lib/common/badge-style';
 
 type StatusBadgeProps = {
-    status: string;
+    style: BadgeStyle;
 };
 
-export function StatusBadge({ status }: StatusBadgeProps) {
-    const style = getStatusStyle(status);
-
+export function StatusBadge({ style }: StatusBadgeProps) {
     return (
         <span
             className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${style.badge}`}

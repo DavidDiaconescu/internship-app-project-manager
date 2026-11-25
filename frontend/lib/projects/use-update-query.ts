@@ -2,7 +2,7 @@
 
 import { usePathname, useRouter } from 'next/navigation';
 import { useTransition } from 'react';
-import { toSearchParams } from '@/lib/projects-query';
+import { toSearchParams } from '@/lib/projects/projects-query';
 import type { ProjectsQuery } from '@/types/projects';
 
 export function useUpdateQuery(query: ProjectsQuery) {

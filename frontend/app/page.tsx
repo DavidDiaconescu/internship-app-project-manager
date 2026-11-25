@@ -1,17 +1,49 @@
 import { Suspense } from 'react';
-import { ProjectsView } from '@/components/projects-view';
-import { listProjects } from '@/lib/projects.service';
-import { parseProjectsQuery, type RawSearchParams } from '@/lib/projects-query';
+import { ProjectsView } from '@/components/projects/projects-view';
+import { ApiError } from '@/lib/common/api';
+import { listProjects } from '@/lib/projects/projects.service';
+import { parseExpandedProjectId, parseProjectsQuery, type RawSearchParams } from '@/lib/projects/projects-query';
+import { listTasks } from '@/lib/tasks/tasks.service';
+import type { Task } from '@/types/tasks';
 
 type PageProps = {
     searchParams: Promise<RawSearchParams>;
 };
 
+type ExpandedProject = {
+    expandedProjectId?: number;
+    tasks: Task[];
+    totalTasks: number;
+};
+
+async function loadExpandedProject(projectId: number | undefined): Promise<ExpandedProject> {
+    if (projectId === undefined) return { tasks: [], totalTasks: 0 };
+
+    try {
+        const data = await listTasks(projectId);
+        return { expandedProjectId: projectId, tasks: data.items, totalTasks: data.total };
+    } catch (e) {
+        if (e instanceof ApiError && e.status === 404) return { tasks: [], totalTasks: 0 };
+        throw e;
+    }
+}
+
 // must stay inside <Suspense>
 async function ProjectsSection({ searchParams }: PageProps) {
-    const query = parseProjectsQuery(await searchParams);
-    const data = await listProjects(query);
-    return <ProjectsView projects={data.items} query={query} />;
+    const raw = await searchParams;
+    const query = parseProjectsQuery(raw);
+
+    const [data, expanded] = await Promise.all([listProjects(query), loadExpandedProject(parseExpandedProjectId(raw))]);
+
+    return (
+        <ProjectsView
+            projects={data.items}
+            query={query}
+            expandedProjectId={expanded.expandedProjectId}
+            tasks={expanded.tasks}
+            totalTasks={expanded.totalTasks}
+        />
+    );
 }
 
 export default function Page({ searchParams }: PageProps) {
