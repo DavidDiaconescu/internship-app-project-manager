@@ -1,4 +1,7 @@
+import { MAX_LABEL_IDS } from '@/lib/common/validation';
 import { PROJECT_STATUSES, SORT_FIELDS, SORT_ORDERS, type ProjectsQuery } from '@/types/projects';
+
+export const LABEL_IDS_PARAM = 'labelIds';
 
 export type RawSearchParams = Record<string, string | string[] | undefined>;
 
@@ -29,6 +32,18 @@ export function parseProjectsQuery(raw: RawSearchParams): ProjectsQuery {
 export function parseExpandedProjectId(raw: RawSearchParams): number | undefined {
     const expanded = Number(first(raw.expanded));
     return Number.isInteger(expanded) && expanded >= 1 ? expanded : undefined;
+}
+
+export function parseLabelIds(raw: RawSearchParams): number[] {
+    const value = first(raw[LABEL_IDS_PARAM]);
+    if (!value) return [];
+
+    const ids = value
+        .split(',')
+        .map(Number)
+        .filter((id) => Number.isInteger(id) && id >= 1);
+
+    return [...new Set(ids)].slice(0, MAX_LABEL_IDS);
 }
 
 export function toSearchParams(query: ProjectsQuery): URLSearchParams {

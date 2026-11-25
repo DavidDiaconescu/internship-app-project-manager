@@ -1,14 +1,12 @@
 import { ProjectCard } from '@/components/projects/project-card';
 import { EmptyState } from '@/components/common/empty-state';
 import { Button } from '@/components/common/button';
-import type { Project } from '@/types/projects';
-import type { Task } from '@/types/tasks';
+import type { ExpandedProjectData, Project } from '@/types/projects';
 
 type ProjectListProps = {
     projects: Project[];
     expandedProjectId?: number;
-    tasks: Task[];
-    totalTasks: number;
+    expanded: ExpandedProjectData;
     onToggleExpanded: (projectId: number) => void;
     onEdit: (project: Project) => void;
     onDelete: (project: Project) => void;
@@ -18,8 +16,7 @@ type ProjectListProps = {
 export function ProjectList({
     projects,
     expandedProjectId,
-    tasks,
-    totalTasks,
+    expanded,
     onToggleExpanded,
     onEdit,
     onDelete,
@@ -45,8 +42,7 @@ export function ProjectList({
                         <ProjectCard
                             project={project}
                             isExpanded={isExpanded}
-                            tasks={isExpanded ? tasks : []}
-                            totalTasks={isExpanded ? totalTasks : 0}
+                            expanded={isExpanded ? expanded : null}
                             onToggleExpanded={onToggleExpanded}
                             onEdit={onEdit}
                             onDelete={onDelete}

@@ -1,10 +1,16 @@
 import { Suspense } from 'react';
 import { ProjectsView } from '@/components/projects/projects-view';
 import { ApiError } from '@/lib/common/api';
+import { listLabels } from '@/lib/labels/labels.service';
 import { listProjects } from '@/lib/projects/projects.service';
-import { parseExpandedProjectId, parseProjectsQuery, type RawSearchParams } from '@/lib/projects/projects-query';
+import {
+    parseExpandedProjectId,
+    parseLabelIds,
+    parseProjectsQuery,
+    type RawSearchParams,
+} from '@/lib/projects/projects-query';
 import { listTasks } from '@/lib/tasks/tasks.service';
-import type { Task } from '@/types/tasks';
+import type { ExpandedProjectData } from '@/types/projects';
 
 type PageProps = {
     searchParams: Promise<RawSearchParams>;
@@ -12,18 +18,22 @@ type PageProps = {
 
 type ExpandedProject = {
     expandedProjectId?: number;
-    tasks: Task[];
-    totalTasks: number;
+    data: ExpandedProjectData;
 };
 
-async function loadExpandedProject(projectId: number | undefined): Promise<ExpandedProject> {
-    if (projectId === undefined) return { tasks: [], totalTasks: 0 };
+const EMPTY_EXPANDED_PROJECT: ExpandedProjectData = { tasks: [], totalTasks: 0, labels: [], selectedLabelIds: [] };
+
+async function loadExpandedProject(projectId: number | undefined, labelIds: number[]): Promise<ExpandedProject> {
+    if (projectId === undefined) return { data: EMPTY_EXPANDED_PROJECT };
 
     try {
-        const data = await listTasks(projectId);
-        return { expandedProjectId: projectId, tasks: data.items, totalTasks: data.total };
+        const [tasks, labels] = await Promise.all([listTasks(projectId, labelIds), listLabels(projectId)]);
+        return {
+            expandedProjectId: projectId,
+            data: { tasks: tasks.items, totalTasks: tasks.total, labels, selectedLabelIds: labelIds },
+        };
     } catch (e) {
-        if (e instanceof ApiError && e.status === 404) return { tasks: [], totalTasks: 0 };
+        if (e instanceof ApiError && e.status === 404) return { data: EMPTY_EXPANDED_PROJECT };
         throw e;
     }
 }
@@ -33,15 +43,17 @@ async function ProjectsSection({ searchParams }: PageProps) {
     const raw = await searchParams;
     const query = parseProjectsQuery(raw);
 
-    const [data, expanded] = await Promise.all([listProjects(query), loadExpandedProject(parseExpandedProjectId(raw))]);
+    const [data, expanded] = await Promise.all([
+        listProjects(query),
+        loadExpandedProject(parseExpandedProjectId(raw), parseLabelIds(raw)),
+    ]);
 
     return (
         <ProjectsView
             projects={data.items}
             query={query}
             expandedProjectId={expanded.expandedProjectId}
-            tasks={expanded.tasks}
-            totalTasks={expanded.totalTasks}
+            expanded={expanded.data}
         />
     );
 }
@@ -50,7 +62,9 @@ export default function Page({ searchParams }: PageProps) {
     return (
         <Suspense
             fallback={
-                <main className="mx-auto max-w-5xl px-4 py-8 text-sm text-zinc-600 sm:px-6">Loading projects…</main>
+                <main className="mx-auto w-full max-w-2xl px-4 py-8 text-sm text-zinc-600 sm:px-6">
+                    Loading projects…
+                </main>
             }
         >
             <ProjectsSection searchParams={searchParams} />
