@@ -69,6 +69,7 @@ export class TaskRepo {
 
     const [items, total] = await this.repository.findAndCount({
       where,
+      relations: { labels: true },
       order,
       skip: (page - 1) * limit,
       take: limit,
@@ -78,7 +79,10 @@ export class TaskRepo {
   }
 
   findOne(id: number): Promise<Task | null> {
-    return this.repository.findOneBy({ taskId: id });
+    return this.repository.findOne({
+      where: { taskId: id },
+      relations: { labels: true },
+    });
   }
 
   async update(id: number, data: Partial<Task>): Promise<void> {
