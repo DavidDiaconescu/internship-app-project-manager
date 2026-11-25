@@ -11,6 +11,7 @@ import {
 import { Project } from '../../projects/entities/project.entity.js';
 import { Task } from '../../tasks/entities/task.entity.js';
 import { LabelColor } from './label-color.enum.js';
+import { LABEL_NAME_MAX } from '../../common/constants/label.constants.js';
 
 @Entity('label')
 @Unique(['projectId', 'labelName'])
@@ -18,10 +19,10 @@ export class Label {
   @PrimaryGeneratedColumn()
   labelId: number;
 
-  @Column({ type: 'varchar', length: 50 })
+  @Column({ type: 'varchar', length: LABEL_NAME_MAX })
   labelName: string;
 
-  @Column({ type: 'varchar', length: 7, default: LabelColor.BLUE })
+  @Column({ type: 'enum', enum: LabelColor, default: LabelColor.BLUE })
   labelColor: LabelColor;
 
   @Column()

@@ -17,13 +17,13 @@ export class UpdateTaskDto {
   @ValidateIf((_, value) => value !== undefined)
   @IsString()
   @IsNotEmpty()
-  @MaxLength(100, { message: 'Task name must be less than 100 characters' })
+  @MaxLength(100, { message: 'Task name must be at most 100 characters' })
   taskName?: string;
 
   @IsOptional()
   @IsString()
   @MaxLength(500, {
-    message: 'Task description must be less than 500 characters',
+    message: 'Task description must be at most 500 characters',
   })
   taskDescription?: string | null;
 

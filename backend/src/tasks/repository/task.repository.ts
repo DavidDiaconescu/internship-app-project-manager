@@ -1,6 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { FindOptionsOrder, FindOptionsWhere, ILike, Repository } from 'typeorm';
+import {
+  FindOptionsOrder,
+  FindOptionsWhere,
+  ILike,
+  In,
+  Repository,
+} from 'typeorm';
 import { Task } from '../entities/task.entity.js';
 import type { Label } from '../../labels/entities/label.entity.js';
 import type { FindTasksOptions } from '../types/task-query.types.js';
@@ -36,6 +42,7 @@ export class TaskRepo {
       projectId,
       search,
       status,
+      labelIds,
       sortBy = 'createdAt',
       sortOrder = 'DESC',
     } = options;
@@ -60,6 +67,19 @@ export class TaskRepo {
 
     if (status) {
       where.taskStatus = status;
+    }
+
+    if (labelIds?.length) {
+      const labeledTasks = await this.repository.find({
+        select: { taskId: true },
+        where: { projectId, labels: { labelId: In(labelIds) } },
+      });
+
+      if (labeledTasks.length === 0) {
+        return { items: [], total: 0, page, limit };
+      }
+
+      where.taskId = In(labeledTasks.map((task) => task.taskId));
     }
 
     const order: FindOptionsOrder<Task> =
