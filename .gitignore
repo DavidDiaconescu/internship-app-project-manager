@@ -3,3 +3,9 @@
 
 # WebStorm / JetBrains IDE settings (personal, and dataSources* can contain DB connection details)
 .idea/
+
+# Dependencies (installed with npm install)
+node_modules/
+
+# Next.js build output and cache
+.next/
