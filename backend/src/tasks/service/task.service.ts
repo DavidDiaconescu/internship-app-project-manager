@@ -24,7 +24,15 @@ export class TaskService {
 
   async create(projectId: number, dto: CreateTaskDto): Promise<Task> {
     await this.assertProjectIsActive(projectId);
-    return this.taskRepo.create(projectId, dto);
+
+    const { labelIds, ...data } = dto;
+    if (labelIds?.length) {
+      this.assertLabelsCanChange(dto.taskStatus);
+      await this.assertLabelsBelongToProject(labelIds, projectId);
+    }
+
+    const task = await this.taskRepo.create(projectId, data, labelIds ?? []);
+    return this.findOne(task.taskId);
   }
 
   async findAll(
@@ -59,18 +67,30 @@ export class TaskService {
   async setLabels(id: number, dto: SetTaskLabelsDto): Promise<Task> {
     const task = await this.findOne(id);
     await this.assertProjectIsActive(task.projectId);
+    this.assertLabelsCanChange(task.taskStatus);
 
-    if (task.taskStatus === TaskStatus.DONE) {
-      throw new BadRequestException('Labels cannot be changed on done tasks');
+    if (dto.labelIds.length > 0) {
+      await this.assertLabelsBelongToProject(dto.labelIds, task.projectId);
     }
 
-    const labels =
-      dto.labelIds.length > 0
-        ? await this.labelService.findByIds(dto.labelIds)
-        : [];
+    await this.taskRepo.setLabels(id, dto.labelIds);
+    return this.findOne(id);
+  }
+
+  private assertLabelsCanChange(status: TaskStatus | undefined): void {
+    if (status === TaskStatus.DONE) {
+      throw new BadRequestException('Labels cannot be changed on done tasks');
+    }
+  }
+
+  private async assertLabelsBelongToProject(
+    labelIds: number[],
+    projectId: number,
+  ): Promise<void> {
+    const labels = await this.labelService.findByIds(labelIds);
 
     const foundIds = labels.map((label) => label.labelId);
-    const missingIds = dto.labelIds.filter(
+    const missingIds = labelIds.filter(
       (labelId) => !foundIds.includes(labelId),
     );
     if (missingIds.length > 0) {
@@ -79,14 +99,11 @@ export class TaskService {
       );
     }
 
-    if (labels.some((label) => label.projectId !== task.projectId)) {
+    if (labels.some((label) => label.projectId !== projectId)) {
       throw new BadRequestException(
         'Labels must belong to the same project as the task',
       );
     }
-
-    await this.taskRepo.setLabels(id, dto.labelIds);
-    return this.findOne(id);
   }
 
   private async assertProjectIsActive(projectId: number): Promise<void> {
