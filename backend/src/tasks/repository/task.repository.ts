@@ -32,8 +32,16 @@ export class TaskRepo {
     private readonly repository: Repository<Task>,
   ) {}
 
-  create(projectId: number, data: Partial<Task>): Promise<Task> {
-    const task = this.repository.create({ ...data, projectId });
+  create(
+    projectId: number,
+    data: Partial<Task>,
+    labelIds: number[] = [],
+  ): Promise<Task> {
+    const task = this.repository.create({
+      ...data,
+      projectId,
+      labels: labelIds.map((labelId) => ({ labelId })),
+    });
     return this.repository.save(task);
   }
 
