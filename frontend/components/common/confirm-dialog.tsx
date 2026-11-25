@@ -7,8 +7,8 @@ type ConfirmDialogProps = {
     isOpen: boolean;
     title: string;
     message: string;
-    confirmLabel: string;
-    pendingLabel: string;
+    confirmLabel?: string;
+    pendingLabel?: string;
     isPending: boolean;
     onConfirm: () => void;
     onCancel: () => void;
@@ -18,8 +18,8 @@ export function ConfirmDialog({
     isOpen,
     title,
     message,
-    confirmLabel,
-    pendingLabel,
+    confirmLabel = 'Delete',
+    pendingLabel = 'Deleting…',
     isPending,
     onConfirm,
     onCancel,

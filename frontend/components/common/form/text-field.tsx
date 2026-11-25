@@ -1,3 +1,4 @@
+import type { KeyboardEvent } from 'react';
 import { FieldLabel } from '@/components/common/form/field-label';
 
 type TextFieldProps = {
@@ -5,13 +6,24 @@ type TextFieldProps = {
     label: string;
     value: string;
     onChange: (value: string) => void;
+    onKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void;
     required?: boolean;
     maxLength?: number;
     placeholder?: string;
     error?: string | null;
 };
 
-export function TextField({ id, label, value, onChange, required, maxLength, placeholder, error }: TextFieldProps) {
+export function TextField({
+    id,
+    label,
+    value,
+    onChange,
+    onKeyDown,
+    required,
+    maxLength,
+    placeholder,
+    error,
+}: TextFieldProps) {
     const errorId = `${id}-error`;
 
     return (
@@ -22,6 +34,7 @@ export function TextField({ id, label, value, onChange, required, maxLength, pla
                 type="text"
                 value={value}
                 onChange={(event) => onChange(event.target.value)}
+                onKeyDown={onKeyDown}
                 maxLength={maxLength}
                 autoComplete="off"
                 placeholder={placeholder}
