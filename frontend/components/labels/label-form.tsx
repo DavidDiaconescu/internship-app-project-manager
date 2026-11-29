@@ -4,6 +4,7 @@ import { useState, useTransition, type FormEvent } from 'react';
 import { FormActions } from '@/components/common/form/form-actions';
 import { TextField } from '@/components/common/form/text-field';
 import { ErrorMessage } from '@/components/common/error-message';
+import { WarningMessage } from '@/components/common/warning-message';
 import { TextButton } from '@/components/common/text-button';
 import { ColorPicker } from '@/components/labels/color-picker';
 import { LABEL_NAME_MAX } from '@/lib/common/validation';
@@ -50,7 +51,7 @@ export function LabelForm({ label, existingLabels, error, onClose, onSubmit, onD
                 placeholder="Bug"
                 error={nameField.nameError}
             />
-            {nameField.similarWarning && <p className="text-sm text-amber-800">{nameField.similarWarning}</p>}
+            <WarningMessage message={nameField.similarWarning} />
             <ColorPicker value={color} onChange={setColor} />
             <ErrorMessage message={error} />
             {onDelete && (

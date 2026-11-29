@@ -1,47 +1,37 @@
+import { firstParam, isOneOf, toPositiveInteger, type RawSearchParams } from '@/lib/common/search-params';
 import { MAX_LABEL_IDS } from '@/lib/common/validation';
 import { PROJECT_STATUSES, SORT_FIELDS, SORT_ORDERS, type ProjectsQuery } from '@/types/projects';
 
 export const LABEL_IDS_PARAM = 'labelIds';
-
-export type RawSearchParams = Record<string, string | string[] | undefined>;
-
-function first(value: string | string[] | undefined): string | undefined {
-    return Array.isArray(value) ? value[0] : value;
-}
-
-function isOneOf<T extends string>(list: readonly T[], value: string | undefined): value is T {
-    return value !== undefined && (list as readonly string[]).includes(value);
-}
+export const EXPANDED_PARAM = 'expanded';
 
 export function parseProjectsQuery(raw: RawSearchParams): ProjectsQuery {
-    const search = first(raw.search)?.trim();
-    const status = first(raw.status);
-    const sortBy = first(raw.sortBy);
-    const sortOrder = first(raw.sortOrder);
-    const page = Number(first(raw.page));
+    const search = firstParam(raw.search)?.trim();
+    const status = firstParam(raw.status);
+    const sortBy = firstParam(raw.sortBy);
+    const sortOrder = firstParam(raw.sortOrder);
 
     return {
         search: search || undefined,
         status: isOneOf(PROJECT_STATUSES, status) ? status : undefined,
         sortBy: isOneOf(SORT_FIELDS, sortBy) ? sortBy : undefined,
         sortOrder: isOneOf(SORT_ORDERS, sortOrder) ? sortOrder : undefined,
-        page: Number.isInteger(page) && page >= 1 ? page : undefined,
+        page: toPositiveInteger(firstParam(raw.page)),
     };
 }
 
 export function parseExpandedProjectId(raw: RawSearchParams): number | undefined {
-    const expanded = Number(first(raw.expanded));
-    return Number.isInteger(expanded) && expanded >= 1 ? expanded : undefined;
+    return toPositiveInteger(firstParam(raw[EXPANDED_PARAM]));
 }
 
 export function parseLabelIds(raw: RawSearchParams): number[] {
-    const value = first(raw[LABEL_IDS_PARAM]);
+    const value = firstParam(raw[LABEL_IDS_PARAM]);
     if (!value) return [];
 
     const ids = value
         .split(',')
-        .map(Number)
-        .filter((id) => Number.isInteger(id) && id >= 1);
+        .map(toPositiveInteger)
+        .filter((id) => id !== undefined);
 
     return [...new Set(ids)].slice(0, MAX_LABEL_IDS);
 }

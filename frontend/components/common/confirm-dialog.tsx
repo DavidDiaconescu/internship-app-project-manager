@@ -2,6 +2,7 @@
 
 import { ReusableModal } from '@/components/common/reusable-modal';
 import { Button } from '@/components/common/button';
+import { DialogActions } from '@/components/common/dialog-actions';
 
 type ConfirmDialogProps = {
     isOpen: boolean;
@@ -29,14 +30,14 @@ export function ConfirmDialog({
             <div className="flex flex-col gap-5 p-5">
                 <p className="text-sm text-zinc-700">{message}</p>
 
-                <div className="flex justify-end gap-2 border-t border-zinc-100 pt-4">
+                <DialogActions>
                     <Button variant="secondary" onClick={onCancel}>
                         Cancel
                     </Button>
                     <Button variant="danger" onClick={onConfirm} disabled={isPending}>
                         {isPending ? pendingLabel : confirmLabel}
                     </Button>
-                </div>
+                </DialogActions>
             </div>
         </ReusableModal>
     );

@@ -3,7 +3,9 @@
 import { useState, useTransition, type KeyboardEvent } from 'react';
 import { Plus } from 'lucide-react';
 import { Button } from '@/components/common/button';
+import { DialogActions } from '@/components/common/dialog-actions';
 import { ErrorMessage } from '@/components/common/error-message';
+import { WarningMessage } from '@/components/common/warning-message';
 import { TextField } from '@/components/common/form/text-field';
 import { TextButton } from '@/components/common/text-button';
 import { ColorPicker } from '@/components/labels/color-picker';
@@ -127,17 +129,17 @@ function NewLabelFields({ labels, onCreate, onCancel }: NewLabelFieldsProps) {
                 placeholder="Urgent"
                 error={nameField.nameError}
             />
-            {nameField.similarWarning && <p className="text-sm text-amber-800">{nameField.similarWarning}</p>}
+            <WarningMessage message={nameField.similarWarning} />
             <ColorPicker value={color} onChange={setColor} />
             <ErrorMessage message={createError} />
-            <div className="flex justify-end gap-2">
+            <DialogActions hasDivider={false}>
                 <Button variant="secondary" onClick={onCancel}>
                     Cancel
                 </Button>
                 <Button onClick={create} disabled={isPending}>
                     {isPending ? 'Adding…' : 'Add label'}
                 </Button>
-            </div>
+            </DialogActions>
         </div>
     );
 }

@@ -1,29 +1,21 @@
-import type { PaginatedProjects, Project, ProjectInput, ProjectsQuery } from '@/types/projects';
-import { request } from '@/lib/common/api';
+import { deleteResource, getJson, sendJson } from '@/lib/common/api';
 import { toSearchParams } from '@/lib/projects/projects-query';
+import type { Paginated } from '@/types/common';
+import type { Project, ProjectInput, ProjectsQuery } from '@/types/projects';
 
-export async function listProjects(query: ProjectsQuery = {}): Promise<PaginatedProjects> {
+export function listProjects(query: ProjectsQuery = {}): Promise<Paginated<Project>> {
     const queryString = toSearchParams(query).toString();
-    const response = await request(queryString ? `/projects?${queryString}` : '/projects');
-    return response.json();
+    return getJson(queryString ? `/projects?${queryString}` : '/projects');
 }
 
-export async function createProject(input: ProjectInput): Promise<Project> {
-    const response = await request('/projects', {
-        method: 'POST',
-        body: JSON.stringify(input),
-    });
-    return response.json();
+export function createProject(input: ProjectInput): Promise<Project> {
+    return sendJson('/projects', 'POST', input);
 }
 
-export async function updateProject(id: number, input: ProjectInput): Promise<Project> {
-    const response = await request(`/projects/${id}`, {
-        method: 'PATCH',
-        body: JSON.stringify(input),
-    });
-    return response.json();
+export function updateProject(id: number, input: ProjectInput): Promise<Project> {
+    return sendJson(`/projects/${id}`, 'PATCH', input);
 }
 
-export async function deleteProject(id: number): Promise<void> {
-    await request(`/projects/${id}`, { method: 'DELETE' });
+export function deleteProject(id: number): Promise<void> {
+    return deleteResource(`/projects/${id}`);
 }

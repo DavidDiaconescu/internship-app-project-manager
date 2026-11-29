@@ -1,9 +1,12 @@
 import type { KeyboardEvent } from 'react';
 import { FieldLabel } from '@/components/common/form/field-label';
+import { FIELD_CLASSES, getFieldStateClasses } from '@/lib/common/field-style';
 
 type TextFieldProps = {
     id: string;
     label: string;
+    type?: 'text' | 'email' | 'password';
+    autoComplete?: string;
     value: string;
     onChange: (value: string) => void;
     onKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void;
@@ -16,6 +19,8 @@ type TextFieldProps = {
 export function TextField({
     id,
     label,
+    type = 'text',
+    autoComplete = 'off',
     value,
     onChange,
     onKeyDown,
@@ -31,20 +36,16 @@ export function TextField({
             <FieldLabel htmlFor={id} label={label} required={required} />
             <input
                 id={id}
-                type="text"
+                type={type}
                 value={value}
                 onChange={(event) => onChange(event.target.value)}
                 onKeyDown={onKeyDown}
                 maxLength={maxLength}
-                autoComplete="off"
+                autoComplete={autoComplete}
                 placeholder={placeholder}
                 aria-invalid={Boolean(error)}
                 aria-describedby={error ? errorId : undefined}
-                className={`h-10 rounded-lg border px-3 text-sm outline-none transition-colors placeholder:text-zinc-400 focus:ring-2 ${
-                    error
-                        ? 'border-red-600 focus:ring-red-100'
-                        : 'border-zinc-300 focus:border-teal-700 focus:ring-teal-100'
-                }`}
+                className={`h-10 ${FIELD_CLASSES} ${getFieldStateClasses(Boolean(error))}`}
             />
             {error && (
                 <p id={errorId} className="text-sm text-red-700">

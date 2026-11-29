@@ -1,27 +1,18 @@
-import { request } from '@/lib/common/api';
+import { deleteResource, getJson, sendJson } from '@/lib/common/api';
 import type { Label, LabelFormValues } from '@/types/labels';
 
-export async function listLabels(projectId: number): Promise<Label[]> {
-    const response = await request(`/projects/${projectId}/labels`);
-    return response.json();
+export function listLabels(projectId: number): Promise<Label[]> {
+    return getJson(`/projects/${projectId}/labels`);
 }
 
-export async function createLabel(projectId: number, input: LabelFormValues): Promise<Label> {
-    const response = await request(`/projects/${projectId}/labels`, {
-        method: 'POST',
-        body: JSON.stringify(input),
-    });
-    return response.json();
+export function createLabel(projectId: number, input: LabelFormValues): Promise<Label> {
+    return sendJson(`/projects/${projectId}/labels`, 'POST', input);
 }
 
-export async function updateLabel(id: number, input: LabelFormValues): Promise<Label> {
-    const response = await request(`/labels/${id}`, {
-        method: 'PATCH',
-        body: JSON.stringify(input),
-    });
-    return response.json();
+export function updateLabel(id: number, input: LabelFormValues): Promise<Label> {
+    return sendJson(`/labels/${id}`, 'PATCH', input);
 }
 
-export async function deleteLabel(id: number): Promise<void> {
-    await request(`/labels/${id}`, { method: 'DELETE' });
+export function deleteLabel(id: number): Promise<void> {
+    return deleteResource(`/labels/${id}`);
 }

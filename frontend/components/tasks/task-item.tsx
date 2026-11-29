@@ -1,4 +1,5 @@
 import { CalendarDays, Pencil, Trash2 } from 'lucide-react';
+import { Badge } from '@/components/common/badge';
 import { IconButton } from '@/components/common/icon-button';
 import { LabelChip } from '@/components/labels/label-chip';
 import { StatusBadge } from '@/components/common/status-badge';
@@ -66,11 +67,9 @@ function DueDate({ dueDate, status }: DueDateProps) {
     const state = getDueDateState(dueDate, status);
 
     return (
-        <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${DUE_DATE_CLASSES[state]}`}
-        >
+        <Badge className={DUE_DATE_CLASSES[state]}>
             <CalendarDays size={14} aria-hidden="true" />
             {state === 'overdue' ? 'Overdue' : 'Due'} {formatDate(dueDate)}
-        </span>
+        </Badge>
     );
 }

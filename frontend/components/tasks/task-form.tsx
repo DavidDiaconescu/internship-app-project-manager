@@ -12,7 +12,10 @@ import { useNameField } from '@/hooks/common/use-name-field';
 import { haveSameIds } from '@/lib/common/ids';
 import { toOptions } from '@/lib/common/to-options';
 import { DESCRIPTION_MAX, NAME_MAX } from '@/lib/common/validation';
+import { isTaskDone } from '@/lib/tasks/task-status';
 import {
+    DEFAULT_TASK_PRIORITY,
+    DEFAULT_TASK_STATUS,
     TASK_PRIORITIES,
     TASK_PRIORITY_LABELS,
     TASK_STATUSES,
@@ -42,8 +45,8 @@ export function TaskForm({ task, projectLabels, onCreateLabel, error, onClose, o
 
     const nameField = useNameField(task?.taskName ?? '');
     const [description, setDescription] = useState(task?.taskDescription ?? '');
-    const [status, setStatus] = useState<TaskStatus>(task?.taskStatus ?? 'to_do');
-    const [priority, setPriority] = useState<TaskPriority>(task?.taskPriority ?? 'low');
+    const [status, setStatus] = useState<TaskStatus>(task?.taskStatus ?? DEFAULT_TASK_STATUS);
+    const [priority, setPriority] = useState<TaskPriority>(task?.taskPriority ?? DEFAULT_TASK_PRIORITY);
     const [dueDate, setDueDate] = useState(task?.taskDueDate ?? '');
     const initialLabelIds = task?.labels.map((label) => label.labelId) ?? [];
     const [labelIds, setLabelIds] = useState<number[]>(initialLabelIds);
@@ -51,7 +54,7 @@ export function TaskForm({ task, projectLabels, onCreateLabel, error, onClose, o
 
     function handleStatusChange(next: TaskStatus) {
         setStatus(next);
-        if (!isEdit && next === 'done') setLabelIds([]);
+        if (!isEdit && isTaskDone(next)) setLabelIds([]);
     }
 
     function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -112,7 +115,7 @@ export function TaskForm({ task, projectLabels, onCreateLabel, error, onClose, o
                 value={labelIds}
                 onChange={setLabelIds}
                 onCreateLabel={onCreateLabel}
-                isDisabled={status === 'done'}
+                isDisabled={isTaskDone(status)}
             />
             <ErrorMessage message={error} />
             <FormActions

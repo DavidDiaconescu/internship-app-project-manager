@@ -3,6 +3,7 @@
 import { Plus } from 'lucide-react';
 import { Button } from '@/components/common/button';
 import { ConfirmDialog } from '@/components/common/confirm-dialog';
+import { DialogActions } from '@/components/common/dialog-actions';
 import { ErrorMessage } from '@/components/common/error-message';
 import { ReusableModal } from '@/components/common/reusable-modal';
 import { LabelChipButton } from '@/components/labels/label-chip-button';
@@ -86,7 +87,7 @@ export function ManageLabelsDialog({ isOpen, labels, onClose, onCreate, onUpdate
                             </ul>
                         )}
 
-                        <div className="flex justify-end gap-2 border-t border-zinc-100 pt-4">
+                        <DialogActions>
                             <Button variant="secondary" onClick={close}>
                                 Done
                             </Button>
@@ -94,7 +95,7 @@ export function ManageLabelsDialog({ isOpen, labels, onClose, onCreate, onUpdate
                                 <Plus size={16} aria-hidden="true" />
                                 New label
                             </Button>
-                        </div>
+                        </DialogActions>
                     </div>
                 )}
             </ReusableModal>

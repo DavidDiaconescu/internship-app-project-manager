@@ -10,16 +10,18 @@ import { createProjectAction, deleteProjectAction, updateProjectAction } from '@
 import { ProjectToolbar } from '@/components/projects/project-toolbar';
 import { useEntityDialogs } from '@/hooks/common/use-entity-dialogs';
 import { useExpandedProject } from '@/hooks/projects/use-expanded-project';
+import type { User } from '@/types/auth';
 import type { ExpandedProjectData, Project, ProjectFormValues, ProjectsQuery } from '@/types/projects';
 
 type ProjectsViewProps = {
+    user: User;
     projects: Project[];
     query: ProjectsQuery;
     expandedProjectId?: number;
     expanded: ExpandedProjectData;
 };
 
-export function ProjectsView({ projects, query, expandedProjectId, expanded }: ProjectsViewProps) {
+export function ProjectsView({ user, projects, query, expandedProjectId, expanded }: ProjectsViewProps) {
     const { toggleExpanded } = useExpandedProject();
     const dialogs = useEntityDialogs<Project>();
     const projectToDelete = dialogs.itemToDelete;
@@ -36,7 +38,7 @@ export function ProjectsView({ projects, query, expandedProjectId, expanded }: P
 
     return (
         <>
-            <AppHeader onNewProject={dialogs.openCreate} />
+            <AppHeader user={user} onNewProject={dialogs.openCreate} />
 
             <main className="mx-auto w-full max-w-2xl px-4 py-8 sm:px-6">
                 <ProjectToolbar query={query} />

@@ -10,6 +10,7 @@ import { useNameField } from '@/hooks/common/use-name-field';
 import { toOptions } from '@/lib/common/to-options';
 import { DESCRIPTION_MAX, NAME_MAX } from '@/lib/common/validation';
 import {
+    DEFAULT_PROJECT_STATUS,
     PROJECT_STATUSES,
     STATUS_LABELS,
     type Project,
@@ -31,7 +32,7 @@ export function ProjectForm({ project, error, onClose, onSubmit }: ProjectFormPr
 
     const nameField = useNameField(project?.projectName ?? '');
     const [description, setDescription] = useState(project?.projectDescription ?? '');
-    const [status, setStatus] = useState<ProjectStatus>(project?.projectStatus ?? 'active');
+    const [status, setStatus] = useState<ProjectStatus>(project?.projectStatus ?? DEFAULT_PROJECT_STATUS);
     const [isPending, startTransition] = useTransition();
 
     function handleSubmit(event: FormEvent<HTMLFormElement>) {

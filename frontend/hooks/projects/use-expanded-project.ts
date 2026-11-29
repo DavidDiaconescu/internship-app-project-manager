@@ -1,9 +1,7 @@
 'use client';
 
 import { useReplaceSearchParams } from '@/hooks/common/use-replace-search-params';
-import { LABEL_IDS_PARAM } from '@/lib/projects/projects-query';
-
-const EXPANDED_PARAM = 'expanded';
+import { EXPANDED_PARAM, LABEL_IDS_PARAM } from '@/lib/projects/projects-query';
 
 export function useExpandedProject() {
     const { replaceSearchParams, isPending } = useReplaceSearchParams();

@@ -2,6 +2,7 @@
 
 import { run, type ActionResult } from '@/lib/common/action-result';
 import { createTask, deleteTask, setTaskLabels, updateTask } from '@/lib/tasks/tasks.service';
+import { isTaskDone } from '@/lib/tasks/task-status';
 import type { TaskFormValues, TaskInput } from '@/types/tasks';
 
 function toInput(values: TaskFormValues): TaskInput {
@@ -25,7 +26,7 @@ export async function updateTaskAction(id: number, v: TaskFormValues): Promise<A
             return;
         }
 
-        if (v.taskStatus === 'done') {
+        if (isTaskDone(v.taskStatus)) {
             await setTaskLabels(id, v.labelIds);
             await updateTask(id, toInput(v));
         } else {

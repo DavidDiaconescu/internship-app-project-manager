@@ -1,4 +1,5 @@
 import { FieldLabel } from '@/components/common/form/field-label';
+import { FIELD_CLASSES, getFieldStateClasses } from '@/lib/common/field-style';
 
 type DateFieldProps = {
     id: string;
@@ -17,7 +18,7 @@ export function DateField({ id, label, value, onChange }: DateFieldProps) {
                     type="date"
                     value={value}
                     onChange={(event) => onChange(event.target.value)}
-                    className="h-10 flex-1 rounded-lg border border-zinc-300 px-3 text-sm outline-none transition-colors focus:border-teal-700 focus:ring-2 focus:ring-teal-100"
+                    className={`h-10 flex-1 ${FIELD_CLASSES} ${getFieldStateClasses()}`}
                 />
                 {value && (
                     <button

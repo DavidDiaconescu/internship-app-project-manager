@@ -4,6 +4,8 @@ import type { Task } from '@/types/tasks';
 export const PROJECT_STATUSES = ['active', 'completed', 'archived'] as const;
 export type ProjectStatus = (typeof PROJECT_STATUSES)[number];
 
+export const DEFAULT_PROJECT_STATUS: ProjectStatus = 'active';
+
 export const SORT_FIELDS = ['projectName', 'createdAt'] as const;
 export type SortField = (typeof SORT_FIELDS)[number];
 
@@ -34,13 +36,6 @@ export type ProjectFormValues = {
     projectName: string;
     projectDescription?: string;
     projectStatus: ProjectStatus;
-};
-
-export type PaginatedProjects = {
-    items: Project[];
-    total: number;
-    page: number;
-    limit: number;
 };
 
 export type ProjectsQuery = {

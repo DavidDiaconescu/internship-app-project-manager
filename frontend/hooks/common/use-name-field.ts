@@ -1,22 +1,16 @@
 'use client';
 
-import { useState } from 'react';
+import { useValidatedField } from '@/hooks/common/use-validated-field';
 import { NAME_MAX, validateName } from '@/lib/common/validation';
 
 export function useNameField(initialName: string, max: number = NAME_MAX) {
-    const [name, setName] = useState(initialName);
-    const [nameError, setNameError] = useState<string | null>(null);
+    const field = useValidatedField(initialName, (name) => validateName(name, max));
 
-    function handleNameChange(value: string) {
-        setName(value);
-        setNameError(null);
-    }
-
-    function validate(): boolean {
-        const error = validateName(name, max);
-        setNameError(error);
-        return error === null;
-    }
-
-    return { name, nameError, setNameError, handleNameChange, validate };
+    return {
+        name: field.value,
+        nameError: field.error,
+        setNameError: field.setError,
+        handleNameChange: field.handleChange,
+        validate: field.validate,
+    };
 }
