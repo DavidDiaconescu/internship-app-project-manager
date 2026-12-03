@@ -1,93 +1,96 @@
 'use client';
 
-import { useState, useTransition } from 'react';
-import { Plus } from 'lucide-react';
+import { useState } from 'react';
+import { ListFilter, Plus, Tags } from 'lucide-react';
 import { Button } from '@/components/common/button';
 import { ConfirmDialog } from '@/components/common/confirm-dialog';
+import { EmptyState } from '@/components/common/empty-state';
 import { ErrorMessage } from '@/components/common/error-message';
 import { ReusableModal } from '@/components/common/reusable-modal';
+import { LabelFilter } from '@/components/labels/label-filter';
+import { ManageLabelsDialog } from '@/components/labels/manage-labels-dialog';
 import { TaskForm } from '@/components/tasks/task-form';
 import { TaskList } from '@/components/tasks/task-list';
+import { useEntityDialogs } from '@/hooks/common/use-entity-dialogs';
+import { useTaskLabelFilter } from '@/hooks/tasks/use-task-label-filter';
+import { createLabelAction, deleteLabelAction, updateLabelAction } from '@/lib/labels/labels.actions';
 import { createTaskAction, deleteTaskAction, updateTaskAction } from '@/lib/tasks/tasks.actions';
+import type { Label, LabelFormValues } from '@/types/labels';
 import type { Task, TaskFormValues } from '@/types/tasks';
 
 type ProjectTasksProps = {
     projectId: number;
     tasks: Task[];
     totalTasks: number;
+    labels: Label[];
+    selectedLabelIds: number[];
     isReadOnly: boolean;
     projectStatusLabel: string;
 };
 
-type FormState = { mode: 'closed' } | { mode: 'create' } | { mode: 'edit'; task: Task };
+export function ProjectTasks({
+    projectId,
+    tasks,
+    totalTasks,
+    labels,
+    selectedLabelIds,
+    isReadOnly,
+    projectStatusLabel,
+}: ProjectTasksProps) {
+    const dialogs = useEntityDialogs<Task>();
+    const taskToDelete = dialogs.itemToDelete;
+    const filter = useTaskLabelFilter(selectedLabelIds);
+    const [isManagingLabels, setIsManagingLabels] = useState(false);
 
-export function ProjectTasks({ projectId, tasks, totalTasks, isReadOnly, projectStatusLabel }: ProjectTasksProps) {
-    const [formState, setFormState] = useState<FormState>({ mode: 'closed' });
-    const [formError, setFormError] = useState<string | null>(null);
-    const [deleteError, setDeleteError] = useState<string | null>(null);
-    const [taskToDelete, setTaskToDelete] = useState<Task | null>(null);
-    const [isDeleting, startDeleteTransition] = useTransition();
-
-    function openCreate() {
-        setFormState({ mode: 'create' });
-        setFormError(null);
+    function createLabel(values: LabelFormValues) {
+        return createLabelAction(projectId, values);
     }
 
-    function openEdit(task: Task) {
-        setFormState({ mode: 'edit', task });
-        setFormError(null);
-    }
-
-    function closeForm() {
-        setFormState({ mode: 'closed' });
-        setFormError(null);
+    async function deleteLabel(labelId: number) {
+        const result = await deleteLabelAction(labelId);
+        if (!result.error) {
+            filter.removeFromFilter(labelId);
+        }
+        return result;
     }
 
     async function handleSubmit(values: TaskFormValues): Promise<void> {
-        const result =
-            formState.mode === 'edit'
-                ? await updateTaskAction(formState.task.taskId, values)
-                : await createTaskAction(projectId, values);
-
-        if (result.error) {
-            setFormError(result.error);
-            return;
-        }
-
-        closeForm();
-    }
-
-    function handleDelete(task: Task) {
-        setDeleteError(null);
-        setTaskToDelete(task);
+        await dialogs.submitForm((task) =>
+            task ? updateTaskAction(task.taskId, values) : createTaskAction(projectId, values),
+        );
     }
 
     function confirmDelete() {
-        if (!taskToDelete) return;
-        const id = taskToDelete.taskId;
-
-        startDeleteTransition(async () => {
-            const result = await deleteTaskAction(id);
-            setTaskToDelete(null);
-            if (result.error) {
-                setDeleteError(result.error);
-            }
-        });
+        dialogs.confirmDelete((task) => deleteTaskAction(task.taskId));
     }
 
     return (
         <section className="mt-4 border-t border-zinc-100 pt-4" aria-label="Project tasks">
-            <div className="mb-3 flex items-center justify-between gap-3">
-                <h3 className="text-sm font-semibold text-zinc-900">
-                    Tasks <span className="font-normal text-zinc-500">({totalTasks})</span>
-                </h3>
-                {!isReadOnly && (
-                    <Button onClick={openCreate}>
-                        <Plus size={16} aria-hidden="true" />
-                        Add task
-                    </Button>
-                )}
-            </div>
+            <h3 className="mb-3 text-sm font-semibold text-zinc-900">
+                Tasks <span className="font-normal text-zinc-500">({totalTasks})</span>
+            </h3>
+
+            {(labels.length > 0 || !isReadOnly) && (
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+                    <LabelFilter
+                        labels={labels}
+                        selectedIds={filter.selectedLabelIds}
+                        onChange={filter.setSelectedLabelIds}
+                    />
+                    {!isReadOnly && (
+                        <div className="ml-auto flex flex-wrap items-center gap-2">
+                            <Button variant="secondary" onClick={() => setIsManagingLabels(true)}>
+                                <Tags size={16} aria-hidden="true" />
+                                Manage labels
+                            </Button>
+                            <Button onClick={dialogs.openCreate}>
+                                <Plus size={16} aria-hidden="true" />
+                                Add task
+                            </Button>
+                        </div>
+                    )}
+                </div>
+            )}
 
             {isReadOnly && (
                 <p className="mb-3 rounded-lg bg-zinc-100 px-3 py-2 text-sm text-zinc-600">
@@ -95,35 +98,62 @@ export function ProjectTasks({ projectId, tasks, totalTasks, isReadOnly, project
                 </p>
             )}
 
-            <ErrorMessage message={deleteError} className="mb-3" />
+            <ErrorMessage message={dialogs.deleteError} className="mb-3" />
 
-            <TaskList tasks={tasks} isReadOnly={isReadOnly} onEdit={openEdit} onDelete={handleDelete} />
+            <div className={`transition-opacity ${filter.isPending ? 'opacity-60' : ''}`} aria-busy={filter.isPending}>
+                {filter.isFiltering && tasks.length === 0 ? (
+                    <EmptyState
+                        title="No matching tasks"
+                        message="No task has any of the selected labels."
+                        icon={<ListFilter size={22} aria-hidden="true" />}
+                        action={
+                            <Button variant="secondary" onClick={filter.clearFilter}>
+                                Clear filter
+                            </Button>
+                        }
+                    />
+                ) : (
+                    <TaskList
+                        tasks={tasks}
+                        isReadOnly={isReadOnly}
+                        onEdit={dialogs.openEdit}
+                        onDelete={dialogs.requestDelete}
+                    />
+                )}
+            </div>
 
             <ReusableModal
-                isOpen={formState.mode !== 'closed'}
-                onClose={closeForm}
-                title={formState.mode === 'edit' ? 'Edit task' : 'New task'}
-                description={
-                    formState.mode === 'edit' ? 'Update the task details.' : 'Add a name and optional details.'
-                }
+                isOpen={dialogs.isFormOpen}
+                onClose={dialogs.closeForm}
+                title={dialogs.editingItem ? 'Edit task' : 'New task'}
+                description={dialogs.editingItem ? 'Update the task details.' : 'Add a name and optional details.'}
             >
                 <TaskForm
-                    task={formState.mode === 'edit' ? formState.task : null}
-                    error={formError}
-                    onClose={closeForm}
+                    task={dialogs.editingItem}
+                    projectLabels={labels}
+                    onCreateLabel={createLabel}
+                    error={dialogs.formError}
+                    onClose={dialogs.closeForm}
                     onSubmit={handleSubmit}
                 />
             </ReusableModal>
+
+            <ManageLabelsDialog
+                isOpen={isManagingLabels}
+                labels={labels}
+                onClose={() => setIsManagingLabels(false)}
+                onCreate={createLabel}
+                onUpdate={updateLabelAction}
+                onDelete={deleteLabel}
+            />
 
             <ConfirmDialog
                 isOpen={taskToDelete !== null}
                 title="Delete task"
                 message={`Delete "${taskToDelete?.taskName ?? ''}"? This cannot be undone.`}
-                confirmLabel="Delete"
-                pendingLabel="Deleting…"
-                isPending={isDeleting}
+                isPending={dialogs.isDeleting}
                 onConfirm={confirmDelete}
-                onCancel={() => setTaskToDelete(null)}
+                onCancel={dialogs.cancelDelete}
             />
         </section>
     );

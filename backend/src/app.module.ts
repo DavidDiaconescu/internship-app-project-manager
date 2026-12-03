@@ -3,6 +3,7 @@ import { DatabaseModule } from './database/database.module.js';
 import { ProjectModule } from './projects/project.module.js';
 import { TaskModule } from './tasks/task.module.js';
 import { LabelModule } from './labels/label.module.js';
+import { AuthModule } from './auth/auth.module.js';
 
 @Module({
   imports: [
@@ -14,6 +15,8 @@ import { LabelModule } from './labels/label.module.js';
     TaskModule,
     // LabelController, LabelService and LabelRepo
     LabelModule,
+    // AuthController, AuthService and the global JwtAuthGuard
+    AuthModule,
   ],
 })
 export class AppModule {}

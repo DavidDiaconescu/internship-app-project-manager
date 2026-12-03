@@ -6,8 +6,11 @@ import { RadioGroup } from '@/components/common/form/radio-group';
 import { TextField } from '@/components/common/form/text-field';
 import { TextareaField } from '@/components/common/form/textarea-field';
 import { ErrorMessage } from '@/components/common/error-message';
-import { DESCRIPTION_MAX, NAME_MAX, validateName } from '@/lib/common/validation';
+import { useNameField } from '@/hooks/common/use-name-field';
+import { toOptions } from '@/lib/common/to-options';
+import { DESCRIPTION_MAX, NAME_MAX } from '@/lib/common/validation';
 import {
+    DEFAULT_PROJECT_STATUS,
     PROJECT_STATUSES,
     STATUS_LABELS,
     type Project,
@@ -15,7 +18,7 @@ import {
     type ProjectStatus,
 } from '@/types/projects';
 
-const statusOptions = PROJECT_STATUSES.map((value) => ({ value, label: STATUS_LABELS[value] }));
+const statusOptions = toOptions(PROJECT_STATUSES, STATUS_LABELS);
 
 type ProjectFormProps = {
     project?: Project | null;
@@ -27,29 +30,19 @@ type ProjectFormProps = {
 export function ProjectForm({ project, error, onClose, onSubmit }: ProjectFormProps) {
     const isEdit = Boolean(project);
 
-    const [name, setName] = useState(project?.projectName ?? '');
+    const nameField = useNameField(project?.projectName ?? '');
     const [description, setDescription] = useState(project?.projectDescription ?? '');
-    const [status, setStatus] = useState<ProjectStatus>(project?.projectStatus ?? 'active');
-    const [nameError, setNameError] = useState<string | null>(null);
+    const [status, setStatus] = useState<ProjectStatus>(project?.projectStatus ?? DEFAULT_PROJECT_STATUS);
     const [isPending, startTransition] = useTransition();
-
-    function handleNameChange(value: string) {
-        setName(value);
-        if (nameError) setNameError(null);
-    }
 
     function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
 
-        const validationError = validateName(name);
-        if (validationError) {
-            setNameError(validationError);
-            return;
-        }
+        if (!nameField.validate()) return;
 
         startTransition(async () => {
             await onSubmit({
-                projectName: name.trim(),
+                projectName: nameField.name.trim(),
                 projectDescription: description.trim() || undefined,
                 projectStatus: status,
             });
@@ -62,11 +55,11 @@ export function ProjectForm({ project, error, onClose, onSubmit }: ProjectFormPr
                 id="project-name"
                 label="Name"
                 required
-                value={name}
-                onChange={handleNameChange}
+                value={nameField.name}
+                onChange={nameField.handleNameChange}
                 maxLength={NAME_MAX}
                 placeholder="Website redesign"
-                error={nameError}
+                error={nameField.nameError}
             />
             <TextareaField
                 id="project-description"

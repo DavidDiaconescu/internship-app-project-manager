@@ -7,8 +7,15 @@ import { RadioGroup } from '@/components/common/form/radio-group';
 import { TextField } from '@/components/common/form/text-field';
 import { TextareaField } from '@/components/common/form/textarea-field';
 import { ErrorMessage } from '@/components/common/error-message';
-import { DESCRIPTION_MAX, NAME_MAX, validateName } from '@/lib/common/validation';
+import { LabelPicker } from '@/components/labels/label-picker';
+import { useNameField } from '@/hooks/common/use-name-field';
+import { haveSameIds } from '@/lib/common/ids';
+import { toOptions } from '@/lib/common/to-options';
+import { DESCRIPTION_MAX, NAME_MAX } from '@/lib/common/validation';
+import { isTaskDone } from '@/lib/tasks/task-status';
 import {
+    DEFAULT_TASK_PRIORITY,
+    DEFAULT_TASK_STATUS,
     TASK_PRIORITIES,
     TASK_PRIORITY_LABELS,
     TASK_STATUSES,
@@ -18,49 +25,51 @@ import {
     type TaskPriority,
     type TaskStatus,
 } from '@/types/tasks';
+import type { CreateLabelResult } from '@/lib/labels/labels.actions';
+import type { Label, LabelFormValues } from '@/types/labels';
 
-const statusOptions = TASK_STATUSES.map((value) => ({ value, label: TASK_STATUS_LABELS[value] }));
-const priorityOptions = TASK_PRIORITIES.map((value) => ({ value, label: TASK_PRIORITY_LABELS[value] }));
+const statusOptions = toOptions(TASK_STATUSES, TASK_STATUS_LABELS);
+const priorityOptions = toOptions(TASK_PRIORITIES, TASK_PRIORITY_LABELS);
 
 type TaskFormProps = {
     task?: Task | null;
+    projectLabels: Label[];
+    onCreateLabel: (values: LabelFormValues) => Promise<CreateLabelResult>;
     error: string | null;
     onClose: () => void;
     onSubmit: (values: TaskFormValues) => Promise<void>;
 };
 
-export function TaskForm({ task, error, onClose, onSubmit }: TaskFormProps) {
+export function TaskForm({ task, projectLabels, onCreateLabel, error, onClose, onSubmit }: TaskFormProps) {
     const isEdit = Boolean(task);
 
-    const [name, setName] = useState(task?.taskName ?? '');
+    const nameField = useNameField(task?.taskName ?? '');
     const [description, setDescription] = useState(task?.taskDescription ?? '');
-    const [status, setStatus] = useState<TaskStatus>(task?.taskStatus ?? 'to_do');
-    const [priority, setPriority] = useState<TaskPriority>(task?.taskPriority ?? 'low');
+    const [status, setStatus] = useState<TaskStatus>(task?.taskStatus ?? DEFAULT_TASK_STATUS);
+    const [priority, setPriority] = useState<TaskPriority>(task?.taskPriority ?? DEFAULT_TASK_PRIORITY);
     const [dueDate, setDueDate] = useState(task?.taskDueDate ?? '');
-    const [nameError, setNameError] = useState<string | null>(null);
+    const initialLabelIds = task?.labels.map((label) => label.labelId) ?? [];
+    const [labelIds, setLabelIds] = useState<number[]>(initialLabelIds);
     const [isPending, startTransition] = useTransition();
 
-    function handleNameChange(value: string) {
-        setName(value);
-        if (nameError) setNameError(null);
+    function handleStatusChange(next: TaskStatus) {
+        setStatus(next);
+        if (!isEdit && isTaskDone(next)) setLabelIds([]);
     }
 
     function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
 
-        const validationError = validateName(name);
-        if (validationError) {
-            setNameError(validationError);
-            return;
-        }
+        if (!nameField.validate()) return;
 
         startTransition(async () => {
             await onSubmit({
-                taskName: name.trim(),
+                taskName: nameField.name.trim(),
                 taskDescription: description.trim() || undefined,
                 taskStatus: status,
                 taskPriority: priority,
                 taskDueDate: dueDate || undefined,
+                labelIds: haveSameIds(labelIds, initialLabelIds) ? undefined : labelIds,
             });
         });
     }
@@ -71,11 +80,11 @@ export function TaskForm({ task, error, onClose, onSubmit }: TaskFormProps) {
                 id="task-name"
                 label="Name"
                 required
-                value={name}
-                onChange={handleNameChange}
+                value={nameField.name}
+                onChange={nameField.handleNameChange}
                 maxLength={NAME_MAX}
                 placeholder="Design the landing page"
-                error={nameError}
+                error={nameField.nameError}
             />
             <TextareaField
                 id="task-description"
@@ -91,7 +100,7 @@ export function TaskForm({ task, error, onClose, onSubmit }: TaskFormProps) {
                 name="task-status"
                 options={statusOptions}
                 value={status}
-                onChange={setStatus}
+                onChange={handleStatusChange}
             />
             <RadioGroup
                 legend="Priority"
@@ -101,6 +110,13 @@ export function TaskForm({ task, error, onClose, onSubmit }: TaskFormProps) {
                 onChange={setPriority}
             />
             <DateField id="task-due-date" label="Due date" value={dueDate} onChange={setDueDate} />
+            <LabelPicker
+                labels={projectLabels}
+                value={labelIds}
+                onChange={setLabelIds}
+                onCreateLabel={onCreateLabel}
+                isDisabled={isTaskDone(status)}
+            />
             <ErrorMessage message={error} />
             <FormActions
                 submitLabel={isEdit ? 'Save changes' : 'Create task'}

@@ -1,19 +1,18 @@
 import {
   BadRequestException,
-  ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { QueryFailedError } from 'typeorm';
 import { Label } from '../entities/label.entity.js';
 import { CreateLabelDto } from '../dto/create-label.dto.js';
 import { UpdateLabelDto } from '../dto/update-label.dto.js';
 import { LabelRepo } from '../repository/label.repository.js';
 import { ProjectService } from '../../projects/service/project.service.js';
 import { ProjectStatus } from '../../projects/entities/project-status.enum.js';
+import { rejectDuplicate } from '../../common/database/unique-violation.js';
 
-// Postgres code for a duplicate label name in the same project
-const UNIQUE_VIOLATION = '23505';
+const DUPLICATE_LABEL_MESSAGE =
+  'A label with this name already exists in this project';
 
 @Injectable()
 export class LabelService {
@@ -24,8 +23,9 @@ export class LabelService {
 
   async create(projectId: number, dto: CreateLabelDto): Promise<Label> {
     await this.assertProjectIsActive(projectId);
-    return this.rejectDuplicateName(() =>
-      this.labelRepo.create(projectId, dto),
+    return rejectDuplicate(
+      () => this.labelRepo.create(projectId, dto),
+      DUPLICATE_LABEL_MESSAGE,
     );
   }
 
@@ -49,7 +49,10 @@ export class LabelService {
   async update(id: number, dto: UpdateLabelDto): Promise<Label> {
     const label = await this.findOne(id);
     await this.assertProjectIsActive(label.projectId);
-    await this.rejectDuplicateName(() => this.labelRepo.update(id, dto));
+    await rejectDuplicate(
+      () => this.labelRepo.update(id, dto),
+      DUPLICATE_LABEL_MESSAGE,
+    );
     return this.findOne(id);
   }
 
@@ -65,22 +68,6 @@ export class LabelService {
       throw new BadRequestException(
         'Labels can only be changed on active projects',
       );
-    }
-  }
-
-  private async rejectDuplicateName<T>(action: () => Promise<T>): Promise<T> {
-    try {
-      return await action();
-    } catch (error) {
-      if (
-        error instanceof QueryFailedError &&
-        (error.driverError as { code?: string }).code === UNIQUE_VIOLATION
-      ) {
-        throw new ConflictException(
-          'A label with this name already exists in this project',
-        );
-      }
-      throw error;
     }
   }
 }
