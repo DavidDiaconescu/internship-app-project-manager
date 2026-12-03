@@ -3,7 +3,7 @@
 import { SearchInput } from '@/components/common/search-input';
 import { SortSelect } from '@/components/projects/sort-select';
 import { StatusFilter } from '@/components/projects/status-filter';
-import { useUpdateQuery } from '@/lib/projects/use-update-query';
+import { useUpdateQuery } from '@/hooks/projects/use-update-query';
 import type { ProjectsQuery } from '@/types/projects';
 
 type ProjectToolbarProps = {

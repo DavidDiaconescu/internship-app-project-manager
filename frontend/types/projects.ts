@@ -1,5 +1,10 @@
+import type { Label } from '@/types/labels';
+import type { Task } from '@/types/tasks';
+
 export const PROJECT_STATUSES = ['active', 'completed', 'archived'] as const;
 export type ProjectStatus = (typeof PROJECT_STATUSES)[number];
+
+export const DEFAULT_PROJECT_STATUS: ProjectStatus = 'active';
 
 export const SORT_FIELDS = ['projectName', 'createdAt'] as const;
 export type SortField = (typeof SORT_FIELDS)[number];
@@ -33,17 +38,17 @@ export type ProjectFormValues = {
     projectStatus: ProjectStatus;
 };
 
-export type PaginatedProjects = {
-    items: Project[];
-    total: number;
-    page: number;
-    limit: number;
-};
-
 export type ProjectsQuery = {
     search?: string;
     status?: ProjectStatus;
     sortBy?: SortField;
     sortOrder?: SortOrder;
     page?: number;
+};
+
+export type ExpandedProjectData = {
+    tasks: Task[];
+    totalTasks: number;
+    labels: Label[];
+    selectedLabelIds: number[];
 };

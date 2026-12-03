@@ -1,5 +1,11 @@
 import { getBadgeStyle, type BadgeColors, type BadgeStyle } from '@/lib/common/badge-style';
-import { TASK_PRIORITY_LABELS, TASK_STATUS_LABELS, type TaskPriority, type TaskStatus } from '@/types/tasks';
+import {
+    DONE_TASK_STATUS,
+    TASK_PRIORITY_LABELS,
+    TASK_STATUS_LABELS,
+    type TaskPriority,
+    type TaskStatus,
+} from '@/types/tasks';
 
 const TASK_STATUS_COLORS: Record<TaskStatus, BadgeColors> = {
     to_do: { badge: 'bg-zinc-100 text-zinc-700', dot: 'bg-zinc-500' },
@@ -19,4 +25,8 @@ export function getTaskStatusStyle(status: string): BadgeStyle {
 
 export function getTaskPriorityStyle(priority: string): BadgeStyle {
     return getBadgeStyle(priority, TASK_PRIORITY_COLORS, TASK_PRIORITY_LABELS);
+}
+
+export function isTaskDone(status: TaskStatus): boolean {
+    return status === DONE_TASK_STATUS;
 }

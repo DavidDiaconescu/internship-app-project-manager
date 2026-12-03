@@ -1,8 +1,14 @@
+import type { Label } from '@/types/labels';
+
 export const TASK_STATUSES = ['to_do', 'in_progress', 'done'] as const;
 export type TaskStatus = (typeof TASK_STATUSES)[number];
 
 export const TASK_PRIORITIES = ['low', 'medium', 'high'] as const;
 export type TaskPriority = (typeof TASK_PRIORITIES)[number];
+
+export const DEFAULT_TASK_STATUS: TaskStatus = 'to_do';
+export const DONE_TASK_STATUS: TaskStatus = 'done';
+export const DEFAULT_TASK_PRIORITY: TaskPriority = 'low';
 
 export const TASK_STATUS_LABELS: Record<TaskStatus, string> = {
     to_do: 'To do',
@@ -24,6 +30,7 @@ export type Task = {
     taskPriority: TaskPriority;
     taskDueDate: string | null;
     projectId: number;
+    labels: Label[];
     createdAt: string;
 };
 
@@ -35,17 +42,15 @@ export type TaskInput = {
     taskDueDate: string | null;
 };
 
+export type CreateTaskInput = TaskInput & {
+    labelIds?: number[];
+};
+
 export type TaskFormValues = {
     taskName: string;
     taskDescription?: string;
     taskStatus: TaskStatus;
     taskPriority: TaskPriority;
     taskDueDate?: string;
-};
-
-export type PaginatedTasks = {
-    items: Task[];
-    total: number;
-    page: number;
-    limit: number;
+    labelIds?: number[];
 };

@@ -1,4 +1,5 @@
 import { FieldLabel } from '@/components/common/form/field-label';
+import { FIELD_CLASSES, getFieldStateClasses } from '@/lib/common/field-style';
 
 type TextareaFieldProps = {
     id: string;
@@ -26,7 +27,7 @@ export function TextareaField({ id, label, value, onChange, maxLength, rows = 4,
                 maxLength={maxLength}
                 rows={rows}
                 placeholder={placeholder}
-                className="resize-y rounded-lg border border-zinc-300 px-3 py-2.5 text-sm outline-none transition-colors placeholder:text-zinc-400 focus:border-teal-700 focus:ring-2 focus:ring-teal-100"
+                className={`resize-y py-2.5 ${FIELD_CLASSES} ${getFieldStateClasses()}`}
             />
         </div>
     );
