@@ -1,3 +1,5 @@
+import { getOptionClasses } from '@/lib/common/option-style';
+
 type RadioGroupProps<T extends string> = {
     legend: string;
     name: string;
@@ -14,11 +16,9 @@ export function RadioGroup<T extends string>({ legend, name, options, value, onC
                 {options.map((option) => (
                     <label
                         key={option.value}
-                        className={`flex h-11 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm transition-colors ${
-                            value === option.value
-                                ? 'border-teal-700 bg-teal-50 text-teal-900'
-                                : 'border-zinc-300 hover:bg-zinc-50'
-                        }`}
+                        className={`flex h-11 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm transition-colors ${getOptionClasses(
+                            value === option.value,
+                        )}`}
                     >
                         <input
                             type="radio"

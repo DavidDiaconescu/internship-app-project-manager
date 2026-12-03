@@ -9,7 +9,7 @@ export async function run(op: () => Promise<unknown>): Promise<ActionResult> {
     try {
         await op();
     } catch (e) {
-        if (e instanceof ApiError && (e.status === 400 || e.status === 404)) {
+        if (e instanceof ApiError && (e.status === 400 || e.status === 404 || e.status === 409)) {
             return { error: e.message };
         }
         throw e;

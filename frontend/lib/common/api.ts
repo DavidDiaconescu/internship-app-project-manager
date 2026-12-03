@@ -10,10 +10,12 @@ export class ApiError extends Error {
 }
 
 export async function request(path: string, init?: RequestInit): Promise<Response> {
-    const response = await fetch(`${API_URL}${path}`, {
-        ...init,
-        headers: { 'Content-Type': 'application/json' },
-    });
+    const headers = new Headers(init?.headers);
+    if (!headers.has('Content-Type')) {
+        headers.set('Content-Type', 'application/json');
+    }
+
+    const response = await fetch(`${API_URL}${path}`, { ...init, headers });
 
     if (!response.ok) {
         const body = await response.json().catch(() => null);

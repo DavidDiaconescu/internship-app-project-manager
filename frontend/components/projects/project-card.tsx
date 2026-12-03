@@ -1,7 +1,7 @@
 'use client';
-import type { Project } from '@/types/projects';
-import type { Task } from '@/types/tasks';
+import type { ExpandedProjectData, Project } from '@/types/projects';
 import { CalendarDays, ChevronDown, Pencil, Trash2 } from 'lucide-react';
+import { DetailItem } from '@/components/common/detail-item';
 import { IconButton } from '@/components/common/icon-button';
 import { ProjectTasks } from '@/components/tasks/project-tasks';
 import { StatusBadge } from '@/components/common/status-badge';
@@ -11,22 +11,13 @@ import { getStatusStyle, isProjectActive } from '@/lib/projects/project-status';
 type ProjectCardProps = {
     project: Project;
     isExpanded: boolean;
-    tasks: Task[];
-    totalTasks: number;
+    expanded: ExpandedProjectData | null;
     onToggleExpanded: (projectId: number) => void;
     onEdit: (project: Project) => void;
     onDelete: (project: Project) => void;
 };
 
-export function ProjectCard({
-    project,
-    isExpanded,
-    tasks,
-    totalTasks,
-    onToggleExpanded,
-    onEdit,
-    onDelete,
-}: ProjectCardProps) {
+export function ProjectCard({ project, isExpanded, expanded, onToggleExpanded, onEdit, onDelete }: ProjectCardProps) {
     const status = getStatusStyle(project.projectStatus);
     const isReadOnly = !isProjectActive(project);
 
@@ -74,28 +65,19 @@ export function ProjectCard({
                 </div>
             </div>
 
-            {isExpanded && (
+            {isExpanded && expanded && (
                 <>
                     <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2 border-t border-zinc-100 pt-4 text-sm sm:grid-cols-3">
-                        <div>
-                            <dt className="text-zinc-500">Status</dt>
-                            <dd className="font-medium text-zinc-900">{status.label}</dd>
-                        </div>
-                        <div>
-                            <dt className="text-zinc-500">Created</dt>
-                            <dd className="font-medium text-zinc-900">
-                                {formatDate(project.createdAt, { withTime: true })}
-                            </dd>
-                        </div>
-                        <div>
-                            <dt className="text-zinc-500">Project ID</dt>
-                            <dd className="font-medium text-zinc-900">#{project.projectId}</dd>
-                        </div>
+                        <DetailItem label="Status">{status.label}</DetailItem>
+                        <DetailItem label="Created">{formatDate(project.createdAt, { withTime: true })}</DetailItem>
+                        <DetailItem label="Project ID">#{project.projectId}</DetailItem>
                     </dl>
                     <ProjectTasks
                         projectId={project.projectId}
-                        tasks={tasks}
-                        totalTasks={totalTasks}
+                        tasks={expanded.tasks}
+                        totalTasks={expanded.totalTasks}
+                        labels={expanded.labels}
+                        selectedLabelIds={expanded.selectedLabelIds}
                         isReadOnly={isReadOnly}
                         projectStatusLabel={status.label}
                     />
