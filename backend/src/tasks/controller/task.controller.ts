@@ -8,11 +8,13 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Put,
   Query,
 } from '@nestjs/common';
 import { CreateTaskDto } from '../dto/create-task.dto.js';
 import { UpdateTaskDto } from '../dto/update-task.dto.js';
 import { TasksQueryDto } from '../dto/tasks-query.dto.js';
+import { SetTaskLabelsDto } from '../dto/set-task-labels.dto.js';
 import { Task } from '../entities/task.entity.js';
 import { TaskService } from '../service/task.service.js';
 import type { PaginatedTasks } from '../repository/task.repository.js';
@@ -59,5 +61,14 @@ export class TaskController {
   @HttpCode(204)
   remove(@Param('id', ParseIntPipe) id: number): Promise<void> {
     return this.taskService.remove(id);
+  }
+
+  // example: PUT /tasks/12/labels
+  @Put('tasks/:id/labels')
+  setLabels(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() setTaskLabelsDto: SetTaskLabelsDto,
+  ): Promise<Task> {
+    return this.taskService.setLabels(id, setTaskLabelsDto);
   }
 }

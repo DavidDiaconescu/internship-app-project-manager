@@ -14,13 +14,13 @@ export class CreateProjectDto {
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   @IsString()
   @IsNotEmpty()
-  @MaxLength(100, { message: 'Project name must be less than 100 characters' })
+  @MaxLength(100, { message: 'Project name must be at most 100 characters' })
   projectName: string;
 
   @IsOptional()
   @IsString()
   @MaxLength(500, {
-    message: 'Project description must be less than 500 characters',
+    message: 'Project description must be at most 500 characters',
   })
   projectDescription?: string;
 

@@ -7,6 +7,7 @@ export interface FindTasksOptions {
   projectId?: number;
   search?: string;
   status?: TaskStatus;
+  labelIds?: number[];
   sortBy?: TaskSortField;
   sortOrder?: SortOrder;
   page?: number;

@@ -5,9 +5,10 @@ import { TaskController } from './controller/task.controller.js';
 import { TaskService } from './service/task.service.js';
 import { TaskRepo } from './repository/task.repository.js';
 import { ProjectModule } from '../projects/project.module.js';
+import { LabelModule } from '../labels/label.module.js';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Task]), ProjectModule],
+  imports: [TypeOrmModule.forFeature([Task]), ProjectModule, LabelModule],
   controllers: [TaskController],
   providers: [TaskService, TaskRepo],
 })

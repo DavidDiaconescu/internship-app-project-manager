@@ -1,5 +1,7 @@
 import { Transform, Type } from 'class-transformer';
 import {
+  ArrayMaxSize,
+  IsArray,
   IsEnum,
   IsIn,
   IsInt,
@@ -16,6 +18,7 @@ import {
   MIN_PAGE,
 } from '../../common/constants/pagination.constants.js';
 import { SORT_ORDERS } from '../../common/constants/sort-order.constants.js';
+import { MAX_LABEL_IDS } from '../../common/constants/label.constants.js';
 import type { SortOrder } from '../../common/types/sort-order.types.js';
 import type {
   FindTasksOptions,
@@ -33,6 +36,15 @@ const trimIfString = ({ value }: { value: unknown }) =>
 const toUpperCaseIfString = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? value.toUpperCase() : value;
 
+const toNumberArray = ({ value }: { value: unknown }) =>
+  (Array.isArray(value) ? value : [value])
+    .flatMap((item: unknown) =>
+      typeof item === 'string' ? item.split(',') : [item],
+    )
+    .map((item: unknown) =>
+      typeof item === 'string' && item.trim() !== '' ? Number(item) : item,
+    );
+
 export class TasksQueryDto implements FindTasksOptions {
   @IsOptional()
   @Transform(trimIfString)
@@ -45,6 +57,16 @@ export class TasksQueryDto implements FindTasksOptions {
     message: 'Status must be one of: to_do, in_progress, done',
   })
   status?: TaskStatus;
+
+  @IsOptional()
+  @Transform(toNumberArray)
+  @IsArray()
+  @ArrayMaxSize(MAX_LABEL_IDS, {
+    message: `labelIds must contain at most ${MAX_LABEL_IDS} ids`,
+  })
+  @IsInt({ each: true, message: 'Each label id must be a whole number' })
+  @Min(1, { each: true, message: 'Each label id must be at least 1' })
+  labelIds?: number[];
 
   @IsOptional()
   @IsIn(TASK_SORT_FIELDS, {
