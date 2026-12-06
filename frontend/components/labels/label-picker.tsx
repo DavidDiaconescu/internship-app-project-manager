@@ -22,10 +22,18 @@ type LabelPickerProps = {
     value: number[];
     onChange: (value: number[]) => void;
     onCreateLabel: (values: LabelFormValues) => Promise<CreateLabelResult>;
+    isCreateAllowed: boolean;
     isDisabled?: boolean;
 };
 
-export function LabelPicker({ labels, value, onChange, onCreateLabel, isDisabled = false }: LabelPickerProps) {
+export function LabelPicker({
+    labels,
+    value,
+    onChange,
+    onCreateLabel,
+    isCreateAllowed,
+    isDisabled = false,
+}: LabelPickerProps) {
     const [isCreating, setIsCreating] = useState(false);
 
     async function handleCreate(values: LabelFormValues): Promise<string | null> {
@@ -77,6 +85,7 @@ export function LabelPicker({ labels, value, onChange, onCreateLabel, isDisabled
             {isDisabled && <p className="text-sm text-zinc-500">Labels can&apos;t be changed on done tasks.</p>}
 
             {!isDisabled &&
+                isCreateAllowed &&
                 (isCreating ? (
                     <NewLabelFields labels={labels} onCreate={handleCreate} onCancel={() => setIsCreating(false)} />
                 ) : (

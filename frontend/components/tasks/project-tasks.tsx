@@ -16,6 +16,7 @@ import { useTaskLabelFilter } from '@/hooks/tasks/use-task-label-filter';
 import { createLabelAction, deleteLabelAction, updateLabelAction } from '@/lib/labels/labels.actions';
 import { createTaskAction, deleteTaskAction, updateTaskAction } from '@/lib/tasks/tasks.actions';
 import type { Label, LabelFormValues } from '@/types/labels';
+import type { ProjectPermissions } from '@/types/projects';
 import type { Task, TaskFormValues } from '@/types/tasks';
 
 type ProjectTasksProps = {
@@ -24,7 +25,7 @@ type ProjectTasksProps = {
     totalTasks: number;
     labels: Label[];
     selectedLabelIds: number[];
-    isReadOnly: boolean;
+    permissions: ProjectPermissions;
     projectStatusLabel: string;
 };
 
@@ -34,7 +35,7 @@ export function ProjectTasks({
     totalTasks,
     labels,
     selectedLabelIds,
-    isReadOnly,
+    permissions,
     projectStatusLabel,
 }: ProjectTasksProps) {
     const dialogs = useEntityDialogs<Task>();
@@ -70,19 +71,21 @@ export function ProjectTasks({
                 Tasks <span className="font-normal text-zinc-500">({totalTasks})</span>
             </h3>
 
-            {(labels.length > 0 || !isReadOnly) && (
+            {(labels.length > 0 || permissions.isTaskEditAllowed) && (
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
                     <LabelFilter
                         labels={labels}
                         selectedIds={filter.selectedLabelIds}
                         onChange={filter.setSelectedLabelIds}
                     />
-                    {!isReadOnly && (
+                    {permissions.isTaskEditAllowed && (
                         <div className="ml-auto flex flex-wrap items-center gap-2">
-                            <Button variant="secondary" onClick={() => setIsManagingLabels(true)}>
-                                <Tags size={16} aria-hidden="true" />
-                                Manage labels
-                            </Button>
+                            {permissions.isLabelManageAllowed && (
+                                <Button variant="secondary" onClick={() => setIsManagingLabels(true)}>
+                                    <Tags size={16} aria-hidden="true" />
+                                    Manage labels
+                                </Button>
+                            )}
                             <Button onClick={dialogs.openCreate}>
                                 <Plus size={16} aria-hidden="true" />
                                 Add task
@@ -92,7 +95,7 @@ export function ProjectTasks({
                 </div>
             )}
 
-            {isReadOnly && (
+            {!permissions.isTaskEditAllowed && (
                 <p className="mb-3 rounded-lg bg-zinc-100 px-3 py-2 text-sm text-zinc-600">
                     This project is {projectStatusLabel.toLowerCase()}. Tasks are read-only.
                 </p>
@@ -115,7 +118,7 @@ export function ProjectTasks({
                 ) : (
                     <TaskList
                         tasks={tasks}
-                        isReadOnly={isReadOnly}
+                        permissions={permissions}
                         onEdit={dialogs.openEdit}
                         onDelete={dialogs.requestDelete}
                     />
@@ -132,6 +135,7 @@ export function ProjectTasks({
                     task={dialogs.editingItem}
                     projectLabels={labels}
                     onCreateLabel={createLabel}
+                    permissions={permissions}
                     error={dialogs.formError}
                     onClose={dialogs.closeForm}
                     onSubmit={handleSubmit}

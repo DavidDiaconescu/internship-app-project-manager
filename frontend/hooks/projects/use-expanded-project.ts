@@ -1,7 +1,7 @@
 'use client';
 
 import { useReplaceSearchParams } from '@/hooks/common/use-replace-search-params';
-import { EXPANDED_PARAM, LABEL_IDS_PARAM } from '@/lib/projects/projects-query';
+import { EXPANDED_PARAM, LABEL_IDS_PARAM, MEMBERS_PARAM } from '@/lib/projects/projects-query';
 
 export function useExpandedProject() {
     const { replaceSearchParams, isPending } = useReplaceSearchParams();
@@ -10,6 +10,7 @@ export function useExpandedProject() {
         replaceSearchParams((params) => {
             const id = String(projectId);
             params.delete(LABEL_IDS_PARAM);
+            params.delete(MEMBERS_PARAM);
 
             if (params.get(EXPANDED_PARAM) === id) {
                 params.delete(EXPANDED_PARAM);
