@@ -6,6 +6,7 @@ import type { FindTasksOptions } from '../types/task-query.types.js';
 import { ProjectService } from '../../projects/service/project.service.js';
 import {
   BadRequestException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -58,8 +59,9 @@ export class TaskService {
   }
 
   async update(id: number, dto: UpdateTaskDto, userId: number): Promise<Task> {
-    const { task } = await this.findWithRole(id, userId);
+    const { task, role } = await this.findWithRole(id, userId);
     await this.assertProjectIsActive(task.projectId);
+    this.assertDoneStatusCanChange(task, dto.taskStatus, role);
     await this.taskRepo.update(id, dto);
     return this.findOne(id);
   }
@@ -107,6 +109,22 @@ export class TaskService {
       throw new NotFoundException(`Task with id ${id} not found`);
     }
     return { task, role };
+  }
+
+  private assertDoneStatusCanChange(
+    task: Task,
+    nextStatus: TaskStatus | undefined,
+    role: MemberRole,
+  ): void {
+    const isReopening =
+      task.taskStatus === TaskStatus.DONE &&
+      nextStatus !== undefined &&
+      nextStatus !== TaskStatus.DONE;
+    if (isReopening && role !== MemberRole.OWNER) {
+      throw new ForbiddenException(
+        'Only the project owner can change the status of a done task',
+      );
+    }
   }
 
   private assertLabelsCanChange(status: TaskStatus | undefined): void {

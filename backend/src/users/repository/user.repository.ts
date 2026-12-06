@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Not, Repository } from 'typeorm';
 import { User } from '../entities/user.entity.js';
 import { CreateUserData, PublicUser } from '../types/user.types.js';
 
@@ -18,6 +18,13 @@ export class UserRepo {
 
   findOne(id: number): Promise<PublicUser | null> {
     return this.repository.findOneBy({ userId: id });
+  }
+
+  findAllExcept(excludedIds: number[]): Promise<PublicUser[]> {
+    return this.repository.find({
+      where: { userId: Not(In(excludedIds)) },
+      order: { userName: 'ASC', userId: 'ASC' },
+    });
   }
 
   findByEmail(email: string): Promise<PublicUser | null> {

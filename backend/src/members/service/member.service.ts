@@ -9,7 +9,7 @@ import { UserService } from '../../users/service/user.service.js';
 import { PublicUser } from '../../users/types/user.types.js';
 import { AddMemberDto } from '../dto/add-member.dto.js';
 import { MemberRole } from '../entities/member-role.enum.js';
-import { MemberResponse } from '../types/member.types.js';
+import { MemberResponse, UserSummary } from '../types/member.types.js';
 import { rejectDuplicate } from '../../common/database/unique-violation.js';
 
 const DUPLICATE_MEMBER_MESSAGE = 'This user is already a member of the project';
@@ -31,6 +31,18 @@ export class MemberService {
     return members.map((member) =>
       toMemberResponse(member.user, member.memberRole),
     );
+  }
+
+  async findCandidates(
+    projectId: number,
+    currentUserId: number,
+  ): Promise<UserSummary[]> {
+    await this.projectAccess.assertOwner(projectId, currentUserId);
+    const members = await this.memberRepo.findAll(projectId);
+    const users = await this.userService.findAllExcept(
+      members.map((member) => member.userId),
+    );
+    return users.map(toUserSummary);
   }
 
   async add(
@@ -68,14 +80,17 @@ export class MemberService {
   }
 }
 
-function toMemberResponse(
-  user: PublicUser,
-  memberRole: MemberRole,
-): MemberResponse {
+function toUserSummary(user: PublicUser): UserSummary {
   return {
     userId: user.userId,
     userName: user.userName,
     userEmail: user.userEmail,
-    memberRole,
   };
+}
+
+function toMemberResponse(
+  user: PublicUser,
+  memberRole: MemberRole,
+): MemberResponse {
+  return { ...toUserSummary(user), memberRole };
 }

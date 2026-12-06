@@ -10,7 +10,7 @@ import {
 } from '@nestjs/common';
 import { MemberService } from '../service/member.service.js';
 import { AddMemberDto } from '../dto/add-member.dto.js';
-import type { MemberResponse } from '../types/member.types.js';
+import type { MemberResponse, UserSummary } from '../types/member.types.js';
 import { CurrentUser } from '../../auth/decorators/current-user.decorator.js';
 import type { JwtPayload } from '../../auth/types/auth.types.js';
 
@@ -25,6 +25,15 @@ export class MemberController {
     @CurrentUser() user: JwtPayload,
   ): Promise<MemberResponse[]> {
     return this.memberService.findAll(projectId, user.sub);
+  }
+
+  // example: GET /projects/3/members/candidates
+  @Get('candidates')
+  findCandidates(
+    @Param('projectId', ParseIntPipe) projectId: number,
+    @CurrentUser() user: JwtPayload,
+  ): Promise<UserSummary[]> {
+    return this.memberService.findCandidates(projectId, user.sub);
   }
 
   // example: POST /projects/3/members

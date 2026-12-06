@@ -26,6 +26,10 @@ export class UserService {
     return found;
   }
 
+  findAllExcept(excludedIds: number[]): Promise<PublicUser[]> {
+    return this.userRepo.findAllExcept(excludedIds);
+  }
+
   async findByEmail(email: string): Promise<PublicUser> {
     const found = await this.userRepo.findByEmail(email);
     if (!found) {
