@@ -1,26 +1,21 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { Label } from '../entities/label.entity.js';
 import { CreateLabelDto } from '../dto/create-label.dto.js';
 import { UpdateLabelDto } from '../dto/update-label.dto.js';
 import { LabelRepo } from '../repository/label.repository.js';
-import { ProjectService } from '../../projects/service/project.service.js';
-import { ProjectStatus } from '../../projects/entities/project-status.enum.js';
 import { rejectDuplicate } from '../../common/database/unique-violation.js';
 import { ProjectAccessService } from '../../members/service/project-access.service.js';
-import { MemberRole } from '../../members/entities/member-role.enum.js';
+import type { ResourceAccess } from '../../members/types/member.types.js';
 
 const DUPLICATE_LABEL_MESSAGE =
   'A label with this name already exists in this project';
+const READ_ONLY_LABELS_MESSAGE =
+  'Labels can only be changed on active projects';
 
 @Injectable()
 export class LabelService {
   constructor(
     private readonly labelRepo: LabelRepo,
-    private readonly projectService: ProjectService,
     private readonly projectAccess: ProjectAccessService,
   ) {}
 
@@ -29,8 +24,12 @@ export class LabelService {
     dto: CreateLabelDto,
     userId: number,
   ): Promise<Label> {
-    await this.projectAccess.assertOwner(projectId, userId);
-    await this.assertProjectIsActive(projectId);
+    const { role, project } = await this.projectAccess.getAccess(
+      projectId,
+      userId,
+    );
+    this.projectAccess.assertOwnerRole(role);
+    this.projectAccess.assertActive(project, READ_ONLY_LABELS_MESSAGE);
     return rejectDuplicate(
       () => this.labelRepo.create(projectId, dto),
       DUPLICATE_LABEL_MESSAGE,
@@ -43,7 +42,7 @@ export class LabelService {
   }
 
   async findOneForUser(id: number, userId: number): Promise<Label> {
-    const { label } = await this.findWithRole(id, userId);
+    const { resource: label } = await this.findWithAccess(id, userId);
     return label;
   }
 
@@ -56,9 +55,9 @@ export class LabelService {
     dto: UpdateLabelDto,
     userId: number,
   ): Promise<Label> {
-    const { label, role } = await this.findWithRole(id, userId);
+    const { role, project } = await this.findWithAccess(id, userId);
     this.projectAccess.assertOwnerRole(role);
-    await this.assertProjectIsActive(label.projectId);
+    this.projectAccess.assertActive(project, READ_ONLY_LABELS_MESSAGE);
     await rejectDuplicate(
       () => this.labelRepo.update(id, dto),
       DUPLICATE_LABEL_MESSAGE,
@@ -67,9 +66,9 @@ export class LabelService {
   }
 
   async remove(id: number, userId: number): Promise<void> {
-    const { label, role } = await this.findWithRole(id, userId);
+    const { role, project } = await this.findWithAccess(id, userId);
     this.projectAccess.assertOwnerRole(role);
-    await this.assertProjectIsActive(label.projectId);
+    this.projectAccess.assertActive(project, READ_ONLY_LABELS_MESSAGE);
     await this.labelRepo.remove(id);
   }
 
@@ -81,26 +80,14 @@ export class LabelService {
     return found;
   }
 
-  private async findWithRole(
+  private async findWithAccess(
     id: number,
     userId: number,
-  ): Promise<{ label: Label; role: MemberRole }> {
-    const label = await this.labelRepo.findOne(id);
-    const role =
-      label && (await this.projectAccess.findRole(label.projectId, userId));
-    if (!label || !role) {
-      throw new NotFoundException(`Label with id ${id} not found`);
-    }
-    return { label, role };
-  }
-
-  private async assertProjectIsActive(projectId: number): Promise<void> {
-    const project =
-      await this.projectService.findOneWithoutAccessCheck(projectId);
-    if (project.projectStatus !== ProjectStatus.ACTIVE) {
-      throw new BadRequestException(
-        'Labels can only be changed on active projects',
-      );
-    }
+  ): Promise<ResourceAccess<Label>> {
+    return this.projectAccess.requireResourceAccess(
+      await this.labelRepo.findOne(id),
+      userId,
+      `Label with id ${id} not found`,
+    );
   }
 }

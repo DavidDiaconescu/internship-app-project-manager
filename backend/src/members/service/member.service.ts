@@ -51,7 +51,7 @@ export class MemberService {
     dto: AddMemberDto,
   ): Promise<MemberResponse> {
     await this.projectAccess.assertOwner(projectId, currentUserId);
-    const user = await this.userService.findByEmail(dto.userEmail);
+    const user = await this.userService.findOne(dto.userId);
     await rejectDuplicate(
       () => this.memberRepo.create(projectId, user.userId, MemberRole.MEMBER),
       DUPLICATE_MEMBER_MESSAGE,

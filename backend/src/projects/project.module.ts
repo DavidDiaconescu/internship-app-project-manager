@@ -11,6 +11,5 @@ import { MemberModule } from '../members/member.module.js';
   imports: [TypeOrmModule.forFeature([Project]), MemberModule],
   controllers: [ProjectController],
   providers: [ProjectService, ProjectRepo],
-  exports: [ProjectService],
 })
 export class ProjectModule {}

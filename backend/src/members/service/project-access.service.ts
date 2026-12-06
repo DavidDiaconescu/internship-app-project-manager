@@ -1,33 +1,47 @@
 import {
+  BadRequestException,
   ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { MemberRepo } from '../repository/member.repository.js';
 import { MemberRole } from '../entities/member-role.enum.js';
+import { Project } from '../../projects/entities/project.entity.js';
+import { ProjectStatus } from '../../projects/entities/project-status.enum.js';
+import type { ProjectAccess, ResourceAccess } from '../types/member.types.js';
 
 @Injectable()
 export class ProjectAccessService {
   constructor(private readonly memberRepo: MemberRepo) {}
 
-  async findRole(
-    projectId: number,
+  async getAccess(projectId: number, userId: number): Promise<ProjectAccess> {
+    const access = await this.findAccess(projectId, userId);
+    if (!access) {
+      throw new NotFoundException(`Project with id ${projectId} not found`);
+    }
+    return access;
+  }
+
+  async requireResourceAccess<T extends { projectId: number }>(
+    resource: T | null,
     userId: number,
-  ): Promise<MemberRole | null> {
-    const member = await this.memberRepo.findOne(projectId, userId);
-    return member?.memberRole ?? null;
+    notFoundMessage: string,
+  ): Promise<ResourceAccess<T>> {
+    const access =
+      resource && (await this.findAccess(resource.projectId, userId));
+    if (!resource || !access) {
+      throw new NotFoundException(notFoundMessage);
+    }
+    return { ...access, resource };
   }
 
   async getRole(projectId: number, userId: number): Promise<MemberRole> {
-    const role = await this.findRole(projectId, userId);
-    if (!role) {
-      throw new NotFoundException(`Project with id ${projectId} not found`);
-    }
+    const { role } = await this.getAccess(projectId, userId);
     return role;
   }
 
   async assertOwner(projectId: number, userId: number): Promise<void> {
-    const role = await this.getRole(projectId, userId);
+    const { role } = await this.getAccess(projectId, userId);
     this.assertOwnerRole(role);
   }
 
@@ -37,5 +51,19 @@ export class ProjectAccessService {
         'Only the project owner can perform this action',
       );
     }
+  }
+
+  assertActive(project: Project, message: string): void {
+    if (project.projectStatus !== ProjectStatus.ACTIVE) {
+      throw new BadRequestException(message);
+    }
+  }
+
+  private async findAccess(
+    projectId: number,
+    userId: number,
+  ): Promise<ProjectAccess | null> {
+    const member = await this.memberRepo.findOneWithProject(projectId, userId);
+    return member ? { role: member.memberRole, project: member.project } : null;
   }
 }

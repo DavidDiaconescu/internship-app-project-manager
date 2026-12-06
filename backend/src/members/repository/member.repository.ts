@@ -32,6 +32,16 @@ export class MemberRepo {
     return this.repository.findOneBy({ projectId, userId });
   }
 
+  findOneWithProject(
+    projectId: number,
+    userId: number,
+  ): Promise<ProjectMember | null> {
+    return this.repository.findOne({
+      where: { projectId, userId },
+      relations: { project: true },
+    });
+  }
+
   async remove(projectId: number, userId: number): Promise<void> {
     await this.repository.delete({ projectId, userId });
   }
