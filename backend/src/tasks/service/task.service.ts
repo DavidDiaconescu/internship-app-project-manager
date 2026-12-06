@@ -13,6 +13,8 @@ import { ProjectStatus } from '../../projects/entities/project-status.enum.js';
 import { TaskStatus } from '../entities/task-status.enum.js';
 import { SetTaskLabelsDto } from '../dto/set-task-labels.dto.js';
 import { LabelService } from '../../labels/service/label.service.js';
+import { ProjectAccessService } from '../../members/service/project-access.service.js';
+import { MemberRole } from '../../members/entities/member-role.enum.js';
 
 @Injectable()
 export class TaskService {
@@ -20,9 +22,15 @@ export class TaskService {
     private readonly taskRepo: TaskRepo,
     private readonly projectService: ProjectService,
     private readonly labelService: LabelService,
+    private readonly projectAccess: ProjectAccessService,
   ) {}
 
-  async create(projectId: number, dto: CreateTaskDto): Promise<Task> {
+  async create(
+    projectId: number,
+    dto: CreateTaskDto,
+    userId: number,
+  ): Promise<Task> {
+    await this.projectAccess.getRole(projectId, userId);
     await this.assertProjectIsActive(projectId);
 
     const { labelIds, ...data } = dto;
@@ -37,35 +45,38 @@ export class TaskService {
 
   async findAll(
     projectId: number,
+    userId: number,
     options: FindTasksOptions = {},
   ): Promise<PaginatedTasks> {
-    await this.projectService.findOne(projectId);
+    await this.projectAccess.getRole(projectId, userId);
     return this.taskRepo.findAll({ ...options, projectId });
   }
 
-  async findOne(id: number): Promise<Task> {
-    const found = await this.taskRepo.findOne(id);
-    if (!found) {
-      throw new NotFoundException(`Task with id ${id} not found`);
-    }
-    return found;
+  async findOneForUser(id: number, userId: number): Promise<Task> {
+    const { task } = await this.findWithRole(id, userId);
+    return task;
   }
 
-  async update(id: number, dto: UpdateTaskDto): Promise<Task> {
-    const task = await this.findOne(id);
+  async update(id: number, dto: UpdateTaskDto, userId: number): Promise<Task> {
+    const { task } = await this.findWithRole(id, userId);
     await this.assertProjectIsActive(task.projectId);
     await this.taskRepo.update(id, dto);
     return this.findOne(id);
   }
 
-  async remove(id: number): Promise<void> {
-    const task = await this.findOne(id);
+  async remove(id: number, userId: number): Promise<void> {
+    const { task, role } = await this.findWithRole(id, userId);
+    this.projectAccess.assertOwnerRole(role);
     await this.assertProjectIsActive(task.projectId);
     await this.taskRepo.remove(id);
   }
 
-  async setLabels(id: number, dto: SetTaskLabelsDto): Promise<Task> {
-    const task = await this.findOne(id);
+  async setLabels(
+    id: number,
+    dto: SetTaskLabelsDto,
+    userId: number,
+  ): Promise<Task> {
+    const { task } = await this.findWithRole(id, userId);
     await this.assertProjectIsActive(task.projectId);
     this.assertLabelsCanChange(task.taskStatus);
 
@@ -75,6 +86,27 @@ export class TaskService {
 
     await this.taskRepo.setLabels(id, dto.labelIds);
     return this.findOne(id);
+  }
+
+  private async findOne(id: number): Promise<Task> {
+    const found = await this.taskRepo.findOne(id);
+    if (!found) {
+      throw new NotFoundException(`Task with id ${id} not found`);
+    }
+    return found;
+  }
+
+  private async findWithRole(
+    id: number,
+    userId: number,
+  ): Promise<{ task: Task; role: MemberRole }> {
+    const task = await this.taskRepo.findOne(id);
+    const role =
+      task && (await this.projectAccess.findRole(task.projectId, userId));
+    if (!task || !role) {
+      throw new NotFoundException(`Task with id ${id} not found`);
+    }
+    return { task, role };
   }
 
   private assertLabelsCanChange(status: TaskStatus | undefined): void {
@@ -107,7 +139,8 @@ export class TaskService {
   }
 
   private async assertProjectIsActive(projectId: number): Promise<void> {
-    const project = await this.projectService.findOne(projectId);
+    const project =
+      await this.projectService.findOneWithoutAccessCheck(projectId);
     if (project.projectStatus !== ProjectStatus.ACTIVE) {
       throw new BadRequestException(
         'Tasks can only be changed on active projects',

@@ -4,7 +4,9 @@ import {
   PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
+  OneToMany,
 } from 'typeorm';
+import { ProjectMember } from '../../members/entities/project-member.entity.js';
 
 @Entity('project')
 export class Project {
@@ -22,4 +24,9 @@ export class Project {
 
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;
+
+  @OneToMany(() => ProjectMember, (member) => member.project, {
+    cascade: ['insert'],
+  })
+  members: ProjectMember[];
 }

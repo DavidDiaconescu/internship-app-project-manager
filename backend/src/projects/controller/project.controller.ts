@@ -13,9 +13,13 @@ import {
 import { CreateProjectDto } from '../dto/create-project.dto.js';
 import { UpdateProjectDto } from '../dto/update-project.dto.js';
 import { ProjectsQueryDto } from '../dto/projects-query.dto.js';
-import { Project } from '../entities/project.entity.js';
 import { ProjectService } from '../service/project.service.js';
-import type { PaginatedProjects } from '../repository/project.repository.js';
+import type {
+  PaginatedProjectsWithRole,
+  ProjectWithRole,
+} from '../types/project.types.js';
+import { CurrentUser } from '../../auth/decorators/current-user.decorator.js';
+import type { JwtPayload } from '../../auth/types/auth.types.js';
 
 @Controller('projects')
 export class ProjectController {
@@ -23,20 +27,29 @@ export class ProjectController {
 
   // example: GET /projects?search=web&status=active&sortBy=projectName&sortOrder=asc&page=1&limit=10
   @Get()
-  findAll(@Query() query: ProjectsQueryDto): Promise<PaginatedProjects> {
-    return this.projectService.findAll(query);
+  findAll(
+    @Query() query: ProjectsQueryDto,
+    @CurrentUser() user: JwtPayload,
+  ): Promise<PaginatedProjectsWithRole> {
+    return this.projectService.findAll(user.sub, query);
   }
 
   // example: GET /projects/5
   @Get(':id')
-  findOne(@Param('id', ParseIntPipe) id: number): Promise<Project> {
-    return this.projectService.findOne(id);
+  findOne(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser() user: JwtPayload,
+  ): Promise<ProjectWithRole> {
+    return this.projectService.findOneForUser(id, user.sub);
   }
 
   // example: POST /projects
   @Post()
-  create(@Body() createProjectDto: CreateProjectDto): Promise<Project> {
-    return this.projectService.create(createProjectDto);
+  create(
+    @Body() createProjectDto: CreateProjectDto,
+    @CurrentUser() user: JwtPayload,
+  ): Promise<ProjectWithRole> {
+    return this.projectService.create(createProjectDto, user.sub);
   }
 
   // example: PATCH /projects/5
@@ -44,14 +57,18 @@ export class ProjectController {
   update(
     @Param('id', ParseIntPipe) id: number,
     @Body() updateProjectDto: UpdateProjectDto,
-  ): Promise<Project> {
-    return this.projectService.update(id, updateProjectDto);
+    @CurrentUser() user: JwtPayload,
+  ): Promise<ProjectWithRole> {
+    return this.projectService.update(id, updateProjectDto, user.sub);
   }
 
   // example: DELETE /projects/5
   @Delete(':id')
   @HttpCode(204)
-  remove(@Param('id', ParseIntPipe) id: number): Promise<void> {
-    return this.projectService.remove(id);
+  remove(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser() user: JwtPayload,
+  ): Promise<void> {
+    return this.projectService.remove(id, user.sub);
   }
 }

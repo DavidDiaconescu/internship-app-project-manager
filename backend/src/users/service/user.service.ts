@@ -26,6 +26,14 @@ export class UserService {
     return found;
   }
 
+  async findByEmail(email: string): Promise<PublicUser> {
+    const found = await this.userRepo.findByEmail(email);
+    if (!found) {
+      throw new NotFoundException(`User with email ${email} not found`);
+    }
+    return found;
+  }
+
   findByEmailWithPassword(email: string): Promise<User | null> {
     return this.userRepo.findByEmailWithPassword(email);
   }

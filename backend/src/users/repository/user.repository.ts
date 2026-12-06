@@ -20,6 +20,10 @@ export class UserRepo {
     return this.repository.findOneBy({ userId: id });
   }
 
+  findByEmail(email: string): Promise<PublicUser | null> {
+    return this.repository.findOneBy({ userEmail: email });
+  }
+
   findByEmailWithPassword(email: string): Promise<User | null> {
     return this.repository
       .createQueryBuilder('user')

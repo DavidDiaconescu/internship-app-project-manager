@@ -4,6 +4,7 @@ import { ProjectModule } from './projects/project.module.js';
 import { TaskModule } from './tasks/task.module.js';
 import { LabelModule } from './labels/label.module.js';
 import { AuthModule } from './auth/auth.module.js';
+import { MemberModule } from './members/member.module.js';
 
 @Module({
   imports: [
@@ -17,6 +18,8 @@ import { AuthModule } from './auth/auth.module.js';
     LabelModule,
     // AuthController, AuthService and the global JwtAuthGuard
     AuthModule,
+    // MemberController, MemberService, MemberRepo and ProjectAccessService
+    MemberModule,
   ],
 })
 export class AppModule {}
