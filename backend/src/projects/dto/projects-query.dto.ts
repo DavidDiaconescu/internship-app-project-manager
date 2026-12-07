@@ -21,14 +21,13 @@ import type {
   FindProjectsOptions,
   ProjectSortField,
 } from '../types/project-query.types.js';
+import { Trim } from '../../common/decorators/trim.decorator.js';
+import { SEARCH_MAX } from '../../common/constants/text.constants.js';
 
 export const PROJECT_SORT_FIELDS: readonly ProjectSortField[] = [
   'projectName',
   'createdAt',
 ];
-
-const trimIfString = ({ value }: { value: unknown }) =>
-  typeof value === 'string' ? value.trim() : value;
 
 // "asc" / "Desc" are accepted too, they become "ASC" / "DESC" before validation
 const toUpperCaseIfString = ({ value }: { value: unknown }) =>
@@ -36,9 +35,11 @@ const toUpperCaseIfString = ({ value }: { value: unknown }) =>
 
 export class ProjectsQueryDto implements FindProjectsOptions {
   @IsOptional()
-  @Transform(trimIfString)
+  @Trim()
   @IsString()
-  @MaxLength(100, { message: 'Search must be at most 100 characters' })
+  @MaxLength(SEARCH_MAX, {
+    message: `Search must be at most ${SEARCH_MAX} characters`,
+  })
   search?: string;
 
   @IsOptional()

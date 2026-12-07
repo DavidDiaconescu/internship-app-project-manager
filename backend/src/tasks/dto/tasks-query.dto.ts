@@ -24,14 +24,13 @@ import type {
   FindTasksOptions,
   TaskSortField,
 } from '../types/task-query.types.js';
+import { Trim } from '../../common/decorators/trim.decorator.js';
+import { SEARCH_MAX } from '../../common/constants/text.constants.js';
 
 export const TASK_SORT_FIELDS: readonly TaskSortField[] = [
   'taskName',
   'createdAt',
 ];
-
-const trimIfString = ({ value }: { value: unknown }) =>
-  typeof value === 'string' ? value.trim() : value;
 
 const toUpperCaseIfString = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? value.toUpperCase() : value;
@@ -47,9 +46,11 @@ const toNumberArray = ({ value }: { value: unknown }) =>
 
 export class TasksQueryDto implements FindTasksOptions {
   @IsOptional()
-  @Transform(trimIfString)
+  @Trim()
   @IsString()
-  @MaxLength(100, { message: 'Search must be at most 100 characters' })
+  @MaxLength(SEARCH_MAX, {
+    message: `Search must be at most ${SEARCH_MAX} characters`,
+  })
   search?: string;
 
   @IsOptional()

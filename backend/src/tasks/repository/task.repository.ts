@@ -17,6 +17,7 @@ import {
   MIN_LIMIT,
   MIN_PAGE,
 } from '../../common/constants/pagination.constants.js';
+import { withoutUndefined } from '../../common/database/without-undefined.js';
 
 export interface PaginatedTasks {
   items: Task[];
@@ -114,9 +115,7 @@ export class TaskRepo {
   }
 
   async update(id: number, data: Partial<Task>): Promise<void> {
-    const changes = Object.fromEntries(
-      Object.entries(data).filter(([, value]) => value !== undefined),
-    ) as Partial<Task>;
+    const changes = withoutUndefined(data);
 
     if (Object.keys(changes).length > 0) {
       await this.repository.update(id, changes);
