@@ -2,6 +2,8 @@ import { LabelColor } from '../../labels/entities/label-color.enum.js';
 import { ProjectStatus } from '../../projects/entities/project-status.enum.js';
 import { TaskPriority } from '../../tasks/entities/task-priority.enum.js';
 import { TaskStatus } from '../../tasks/entities/task-status.enum.js';
+import { buildProject, buildTasks } from './demo-generator.js';
+import { MIHAI_PROJECTS } from './demo-mihai-projects.js';
 
 export const DEMO_EMAIL_DOMAIN = '@demo.test';
 export const DEMO_PASSWORD = 'password123';
@@ -251,6 +253,29 @@ export const DEMO_PROJECTS: DemoProject[] = [
         dueInDays: 4,
         creator: 'ana',
       },
+      ...buildTasks(
+        [
+          'Blog list page',
+          'Blog post page',
+          'Newsletter sign-up form',
+          'Footer redesign',
+          'Mobile navigation menu',
+          '404 page',
+          'Lighthouse performance pass',
+          'Analytics tracking events',
+          'Contact page map',
+          'Pricing table',
+          'Testimonials slider',
+          'Fix layout shift on the homepage',
+        ],
+        {
+          createdDaysAgo: 30,
+          owner: 'mihai',
+          members: ['elena', 'ana'],
+          status: ProjectStatus.ACTIVE,
+          labels: ['Frontend', 'Design', 'Bug'],
+        },
+      ),
     ],
     comments: [
       {
@@ -381,6 +406,31 @@ export const DEMO_PROJECTS: DemoProject[] = [
         dueInDays: 2,
         creator: 'andrei',
       },
+      ...buildTasks(
+        [
+          'Profile screen',
+          'Settings screen',
+          'In-app purchases',
+          'Biometric login',
+          'Deep links',
+          'Crash reporting',
+          'Accessibility labels',
+          'Tablet layout',
+          'Image caching',
+          'Order history screen',
+          'Fix keyboard covering inputs',
+          'Release 1.1 to TestFlight',
+          'Localization (Romanian)',
+          'Rate the app prompt',
+        ],
+        {
+          createdDaysAgo: 28,
+          owner: 'mihai',
+          members: ['andrei', 'ana'],
+          status: ProjectStatus.ACTIVE,
+          labels: ['iOS', 'Android', 'Bug'],
+        },
+      ),
     ],
     comments: [
       {
@@ -630,6 +680,7 @@ export const DEMO_PROJECTS: DemoProject[] = [
     })),
     comments: [],
   })),
+  ...MIHAI_PROJECTS.map(buildProject),
 ];
 
 export const SESSION_NOTES = [
