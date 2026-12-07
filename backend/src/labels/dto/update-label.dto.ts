@@ -1,22 +1,11 @@
-import {
-  IsEnum,
-  IsNotEmpty,
-  IsString,
-  MaxLength,
-  ValidateIf,
-} from 'class-validator';
-import { Transform } from 'class-transformer';
+import { IsEnum, ValidateIf } from 'class-validator';
 import { LabelColor } from '../entities/label-color.enum.js';
 import { LABEL_NAME_MAX } from '../../common/constants/label.constants.js';
+import { IsRequiredText } from '../../common/decorators/is-required-text.decorator.js';
 
 export class UpdateLabelDto {
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   @ValidateIf((_, value) => value !== undefined)
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(LABEL_NAME_MAX, {
-    message: `Label name must be at most ${LABEL_NAME_MAX} characters`,
-  })
+  @IsRequiredText(LABEL_NAME_MAX, 'Label name')
   labelName?: string;
 
   @ValidateIf((_, value) => value !== undefined)

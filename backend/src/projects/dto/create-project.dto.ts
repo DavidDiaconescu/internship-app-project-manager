@@ -1,26 +1,21 @@
-import {
-  IsNotEmpty,
-  IsString,
-  IsOptional,
-  MaxLength,
-  IsEnum,
-} from 'class-validator';
-import { Transform } from 'class-transformer';
+import { IsString, IsOptional, MaxLength, IsEnum } from 'class-validator';
 import { ProjectStatus } from '../entities/project-status.enum.js';
+import { IsRequiredText } from '../../common/decorators/is-required-text.decorator.js';
+import {
+  NAME_MAX,
+  DESCRIPTION_MAX,
+} from '../../common/constants/text.constants.js';
 
 export class CreateProjectDto {
-  //trim runs before validation, so "   " becomes "" and is rejected by @IsNotEmpty()
+  //trim runs before validation, so "   " becomes "" and is rejected by @IsRequiredText()
   //only strings are trimmed; anything else is left as it is and rejected by @IsString()
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(100, { message: 'Project name must be at most 100 characters' })
+  @IsRequiredText(NAME_MAX, 'Project name')
   projectName: string;
 
   @IsOptional()
   @IsString()
-  @MaxLength(500, {
-    message: 'Project description must be at most 500 characters',
+  @MaxLength(DESCRIPTION_MAX, {
+    message: `Project description must be at most ${DESCRIPTION_MAX} characters`,
   })
   projectDescription?: string;
 

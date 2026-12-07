@@ -53,17 +53,8 @@ export class ProjectService {
   }
 
   async findOneForUser(id: number, userId: number): Promise<ProjectWithRole> {
-    const role = await this.projectAccess.getRole(id, userId);
-    return withRole(await this.findOneWithoutAccessCheck(id), role);
-  }
-
-  // read one - throws 404 if no project has this id
-  async findOneWithoutAccessCheck(id: number): Promise<Project> {
-    const found = await this.projectRepo.findOne(id);
-    if (!found) {
-      throw new NotFoundException(`Project with id ${id} not found`);
-    }
-    return found;
+    const { role, project } = await this.projectAccess.getAccess(id, userId);
+    return withRole(project, role);
   }
 
   // update - only the owner; throws 404 if the user is not a member of this project

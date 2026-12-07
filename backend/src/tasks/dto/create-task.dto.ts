@@ -5,29 +5,29 @@ import {
   IsEnum,
   IsInt,
   IsISO8601,
-  IsNotEmpty,
   IsOptional,
   IsString,
   Matches,
   MaxLength,
   Min,
 } from 'class-validator';
-import { Transform } from 'class-transformer';
 import { TaskStatus } from '../entities/task-status.enum.js';
 import { TaskPriority } from '../entities/task-priority.enum.js';
 import { MAX_LABEL_IDS } from '../../common/constants/label.constants.js';
+import { IsRequiredText } from '../../common/decorators/is-required-text.decorator.js';
+import {
+  NAME_MAX,
+  DESCRIPTION_MAX,
+} from '../../common/constants/text.constants.js';
 
 export class CreateTaskDto {
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(100, { message: 'Task name must be at most 100 characters' })
+  @IsRequiredText(NAME_MAX, 'Task name')
   taskName: string;
 
   @IsOptional()
   @IsString()
-  @MaxLength(500, {
-    message: 'Task description must be at most 500 characters',
+  @MaxLength(DESCRIPTION_MAX, {
+    message: `Task description must be at most ${DESCRIPTION_MAX} characters`,
   })
   taskDescription?: string | null;
 

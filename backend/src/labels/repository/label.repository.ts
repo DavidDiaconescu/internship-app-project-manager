@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 import { Label } from '../entities/label.entity.js';
+import { withoutUndefined } from '../../common/database/without-undefined.js';
 
 @Injectable()
 export class LabelRepo {
@@ -31,9 +32,7 @@ export class LabelRepo {
   }
 
   async update(id: number, data: Partial<Label>): Promise<void> {
-    const changes = Object.fromEntries(
-      Object.entries(data).filter(([, value]) => value !== undefined),
-    ) as Partial<Label>;
+    const changes = withoutUndefined(data);
 
     if (Object.keys(changes).length > 0) {
       await this.repository.update(id, changes);

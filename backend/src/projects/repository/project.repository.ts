@@ -17,6 +17,7 @@ import {
   MIN_LIMIT,
   MIN_PAGE,
 } from '../../common/constants/pagination.constants.js';
+import { withoutUndefined } from '../../common/database/without-undefined.js';
 
 // one page of projects + the total number of projects that match the search/filter
 export interface PaginatedProjects {
@@ -107,9 +108,7 @@ export class ProjectRepo {
   //update - returns the updated project, or null if the project doesn't exist
   async update(id: number, data: Partial<Project>): Promise<Project | null> {
     // only the fields that were actually sent are kept (undefined = "don't change this field")
-    const changes = Object.fromEntries(
-      Object.entries(data).filter(([, value]) => value !== undefined),
-    ) as Partial<Project>;
+    const changes = withoutUndefined(data);
 
     // TypeORM throws an error if update receives nothing to change, so we skip the query in that case
     if (Object.keys(changes).length > 0) {
