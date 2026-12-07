@@ -5,12 +5,10 @@ import {
   JoinColumn,
   ManyToMany,
   ManyToOne,
-  OneToMany,
   PrimaryGeneratedColumn,
   Index,
 } from 'typeorm';
 import { Label } from '../../labels/entities/label.entity.js';
-import { TaskComment } from '../../comments/entities/task-comment.entity.js';
 import { Project } from '../../projects/entities/project.entity.js';
 import { TaskPriority } from './task-priority.enum.js';
 import { TaskStatus } from './task-status.enum.js';
@@ -48,7 +46,4 @@ export class Task {
 
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;
-
-  @OneToMany(() => TaskComment, (comment) => comment.task)
-  comments: TaskComment[];
 }

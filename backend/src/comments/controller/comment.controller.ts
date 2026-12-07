@@ -20,23 +20,27 @@ import { CurrentUserId } from '../../auth/decorators/current-user-id.decorator.j
 export class CommentController {
   constructor(private readonly commentService: CommentService) {}
 
-  // example: GET /tasks/12/comments
-  @Get('tasks/:taskId/comments')
+  // example: GET /projects/3/comments
+  @Get('projects/:projectId/comments')
   findAll(
-    @Param('taskId', ParseIntPipe) taskId: number,
+    @Param('projectId', ParseIntPipe) projectId: number,
     @CurrentUserId() currentUserId: number,
   ): Promise<CommentResponse[]> {
-    return this.commentService.findAll(taskId, currentUserId);
+    return this.commentService.findAll(projectId, currentUserId);
   }
 
-  // example: POST /tasks/12/comments
-  @Post('tasks/:taskId/comments')
+  // example: POST /projects/3/comments
+  @Post('projects/:projectId/comments')
   create(
-    @Param('taskId', ParseIntPipe) taskId: number,
+    @Param('projectId', ParseIntPipe) projectId: number,
     @Body() commentContentDto: CommentContentDto,
     @CurrentUserId() currentUserId: number,
   ): Promise<CommentResponse> {
-    return this.commentService.create(taskId, commentContentDto, currentUserId);
+    return this.commentService.create(
+      projectId,
+      commentContentDto,
+      currentUserId,
+    );
   }
 
   // example: PATCH /comments/4

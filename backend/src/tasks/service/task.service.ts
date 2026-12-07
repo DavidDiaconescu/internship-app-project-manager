@@ -51,17 +51,6 @@ export class TaskService {
     return this.taskRepo.findAll({ ...options, projectId });
   }
 
-  async findWithAccess(
-    id: number,
-    userId: number,
-  ): Promise<ResourceAccess<Task>> {
-    return this.projectAccess.requireResourceAccess(
-      await this.taskRepo.findOne(id),
-      userId,
-      `Task with id ${id} not found`,
-    );
-  }
-
   async findOneForUser(id: number, userId: number): Promise<Task> {
     const { resource: task } = await this.findWithAccess(id, userId);
     return task;
@@ -109,6 +98,17 @@ export class TaskService {
       throw new NotFoundException(`Task with id ${id} not found`);
     }
     return found;
+  }
+
+  private async findWithAccess(
+    id: number,
+    userId: number,
+  ): Promise<ResourceAccess<Task>> {
+    return this.projectAccess.requireResourceAccess(
+      await this.taskRepo.findOne(id),
+      userId,
+      `Task with id ${id} not found`,
+    );
   }
 
   private assertDoneStatusCanChange(
