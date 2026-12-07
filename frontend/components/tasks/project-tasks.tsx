@@ -11,14 +11,10 @@ import { LabelFilter } from '@/components/labels/label-filter';
 import { ManageLabelsDialog } from '@/components/labels/manage-labels-dialog';
 import { TaskForm } from '@/components/tasks/task-form';
 import { TaskList } from '@/components/tasks/task-list';
-import { TaskCommentsPanel } from '@/components/comments/task-comments-panel';
 import { useEntityDialogs } from '@/hooks/common/use-entity-dialogs';
 import { useTaskLabelFilter } from '@/hooks/tasks/use-task-label-filter';
-import { useSelectedTask } from '@/hooks/tasks/use-selected-task';
-import { getCommentsButtonId } from '@/lib/tasks/task-comments-ids';
 import { createLabelAction, deleteLabelAction, updateLabelAction } from '@/lib/labels/labels.actions';
 import { createTaskAction, deleteTaskAction, updateTaskAction } from '@/lib/tasks/tasks.actions';
-import type { TaskComment } from '@/types/comments';
 import type { Label, LabelFormValues } from '@/types/labels';
 import type { ProjectPermissions } from '@/types/projects';
 import type { Task, TaskFormValues } from '@/types/tasks';
@@ -31,8 +27,6 @@ type ProjectTasksProps = {
     selectedLabelIds: number[];
     permissions: ProjectPermissions;
     projectStatusLabel: string;
-    selectedTaskId?: number;
-    comments: TaskComment[];
 };
 
 export function ProjectTasks({
@@ -43,16 +37,11 @@ export function ProjectTasks({
     selectedLabelIds,
     permissions,
     projectStatusLabel,
-    selectedTaskId,
-    comments,
 }: ProjectTasksProps) {
     const dialogs = useEntityDialogs<Task>();
     const taskToDelete = dialogs.itemToDelete;
     const filter = useTaskLabelFilter(selectedLabelIds);
     const [isManagingLabels, setIsManagingLabels] = useState(false);
-    const selection = useSelectedTask(selectedTaskId);
-    const selectedTask = tasks.find((task) => task.taskId === selection.selectedTaskId);
-    const isSelectionLoaded = selection.selectedTaskId === selectedTaskId;
 
     function createLabel(values: LabelFormValues) {
         return createLabelAction(projectId, values);
@@ -70,11 +59,6 @@ export function ProjectTasks({
         await dialogs.submitForm((task) =>
             task ? updateTaskAction(task.taskId, values) : createTaskAction(projectId, values),
         );
-    }
-
-    function closeComments(taskId: number) {
-        selection.clearTask();
-        document.getElementById(getCommentsButtonId(taskId))?.focus();
     }
 
     function confirmDelete() {
@@ -135,25 +119,11 @@ export function ProjectTasks({
                     <TaskList
                         tasks={tasks}
                         permissions={permissions}
-                        selectedTaskId={selection.selectedTaskId}
-                        onSelect={(task) => selection.toggleTask(task.taskId)}
                         onEdit={dialogs.openEdit}
                         onDelete={dialogs.requestDelete}
                     />
                 )}
             </div>
-
-            {selectedTask && (
-                <TaskCommentsPanel
-                    key={selectedTask.taskId}
-                    task={selectedTask}
-                    comments={isSelectionLoaded ? comments : []}
-                    isLoading={!isSelectionLoaded}
-                    permissions={permissions}
-                    projectStatusLabel={projectStatusLabel}
-                    onClose={() => closeComments(selectedTask.taskId)}
-                />
-            )}
 
             <ReusableModal
                 isOpen={dialogs.isFormOpen}

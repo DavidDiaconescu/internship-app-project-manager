@@ -5,6 +5,7 @@ import { DetailItem } from '@/components/common/detail-item';
 import { IconButton } from '@/components/common/icon-button';
 import { ProjectMembers } from '@/components/members/project-members';
 import { ProjectTasks } from '@/components/tasks/project-tasks';
+import { ProjectComments } from '@/components/comments/project-comments';
 import { StatusBadge } from '@/components/common/status-badge';
 import { formatDate } from '@/lib/common/format-date';
 import { getStatusStyle } from '@/lib/projects/project-status';
@@ -100,8 +101,12 @@ export function ProjectCard({ project, isExpanded, expanded, onToggleExpanded, o
                         selectedLabelIds={expanded.selectedLabelIds}
                         permissions={permissions}
                         projectStatusLabel={status.label}
-                        selectedTaskId={expanded.selectedTaskId}
+                    />
+                    <ProjectComments
+                        projectId={project.projectId}
                         comments={expanded.comments}
+                        permissions={permissions}
+                        projectStatusLabel={status.label}
                     />
                 </>
             )}

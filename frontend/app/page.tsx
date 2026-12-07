@@ -15,12 +15,10 @@ import {
     parseIsMembersOpen,
     parseLabelIds,
     parseProjectsQuery,
-    parseSelectedTaskId,
 } from '@/lib/projects/projects-query';
 import type { RawSearchParams } from '@/lib/common/search-params';
 import { listTasks } from '@/lib/tasks/tasks.service';
 import type { User, UserSummary } from '@/types/auth';
-import type { TaskComment } from '@/types/comments';
 import type { ExpandedProjectData, Project } from '@/types/projects';
 
 type PageProps = {
@@ -42,23 +40,13 @@ const EMPTY_EXPANDED_PROJECT: ExpandedProjectData = {
     comments: [],
 };
 
-function loadComments(taskId: number | undefined): Promise<TaskComment[]> {
-    if (taskId === undefined) return Promise.resolve([]);
-    return fallbackOnStatus(listComments(taskId), HTTP_STATUS.NOT_FOUND, []);
-}
-
-async function fetchExpandedProject(
-    projectId: number,
-    labelIds: number[],
-    taskId: number | undefined,
-): Promise<ExpandedProject> {
+async function fetchExpandedProject(projectId: number, labelIds: number[]): Promise<ExpandedProject> {
     const [tasks, labels, members, comments] = await Promise.all([
         listTasks(projectId, labelIds),
         listLabels(projectId),
         listMembers(projectId),
-        loadComments(taskId),
+        listComments(projectId),
     ]);
-    const isTaskVisible = tasks.items.some((task) => task.taskId === taskId);
     return {
         expandedProjectId: projectId,
         data: {
@@ -68,19 +56,14 @@ async function fetchExpandedProject(
             members,
             candidates: [],
             selectedLabelIds: labelIds,
-            selectedTaskId: isTaskVisible ? taskId : undefined,
-            comments: isTaskVisible ? comments : [],
+            comments,
         },
     };
 }
 
-async function loadExpandedProject(
-    projectId: number | undefined,
-    labelIds: number[],
-    taskId: number | undefined,
-): Promise<ExpandedProject> {
+async function loadExpandedProject(projectId: number | undefined, labelIds: number[]): Promise<ExpandedProject> {
     if (projectId === undefined) return { data: EMPTY_EXPANDED_PROJECT };
-    return fallbackOnStatus(fetchExpandedProject(projectId, labelIds, taskId), HTTP_STATUS.NOT_FOUND, {
+    return fallbackOnStatus(fetchExpandedProject(projectId, labelIds), HTTP_STATUS.NOT_FOUND, {
         data: EMPTY_EXPANDED_PROJECT,
     });
 }
@@ -104,7 +87,7 @@ async function ProjectsSection({ searchParams }: PageProps) {
     const [user, data, expanded] = await Promise.all([
         loadCurrentUser(),
         listProjects(query),
-        loadExpandedProject(parseExpandedProjectId(raw), parseLabelIds(raw), parseSelectedTaskId(raw)),
+        loadExpandedProject(parseExpandedProjectId(raw), parseLabelIds(raw)),
     ]);
     const expandedProject = data.items.find((project) => project.projectId === expanded.expandedProjectId);
     const candidates = await loadCandidates(expandedProject, parseIsMembersOpen(raw));

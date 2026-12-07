@@ -2,9 +2,9 @@ import type { UserSummary } from '@/types/auth';
 
 export type CommentUser = Pick<UserSummary, 'userId' | 'userName'>;
 
-export type TaskComment = {
+export type ProjectComment = {
     commentId: number;
-    taskId: number;
+    projectId: number;
     commentContent: string;
     author: CommentUser;
     createdAt: string;

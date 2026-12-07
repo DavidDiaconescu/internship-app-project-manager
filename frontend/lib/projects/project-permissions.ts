@@ -1,6 +1,6 @@
 import { isProjectActive } from '@/lib/projects/project-status';
 import { OWNER_ROLE } from '@/types/members';
-import type { TaskComment } from '@/types/comments';
+import type { ProjectComment } from '@/types/comments';
 import type { Project, ProjectPermissions } from '@/types/projects';
 
 export function getProjectPermissions(project: Project): ProjectPermissions {
@@ -19,7 +19,7 @@ export function getProjectPermissions(project: Project): ProjectPermissions {
 }
 
 export function canModifyComment(
-    comment: TaskComment,
+    comment: ProjectComment,
     currentUserId: number,
     permissions: ProjectPermissions,
 ): boolean {

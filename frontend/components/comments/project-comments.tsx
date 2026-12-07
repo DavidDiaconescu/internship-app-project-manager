@@ -1,10 +1,9 @@
 'use client';
 
 import { useId, useState } from 'react';
-import { MessageSquare, X } from 'lucide-react';
+import { MessageSquare } from 'lucide-react';
 import { ConfirmDialog } from '@/components/common/confirm-dialog';
 import { ErrorMessage } from '@/components/common/error-message';
-import { IconButton } from '@/components/common/icon-button';
 import { CommentForm } from '@/components/comments/comment-form';
 import { CommentItem } from '@/components/comments/comment-item';
 import { useCurrentUser } from '@/hooks/auth/use-current-user';
@@ -17,43 +16,32 @@ import {
     updateCommentAction,
 } from '@/lib/comments/comments.actions';
 import { canModifyComment } from '@/lib/projects/project-permissions';
-import { getCommentsPanelId } from '@/lib/tasks/task-comments-ids';
-import type { TaskComment } from '@/types/comments';
+import type { ProjectComment } from '@/types/comments';
 import type { ProjectPermissions } from '@/types/projects';
-import type { Task } from '@/types/tasks';
 
-type TaskCommentsPanelProps = {
-    task: Task;
-    comments: TaskComment[];
-    isLoading: boolean;
+type ProjectCommentsProps = {
+    projectId: number;
+    comments: ProjectComment[];
     permissions: ProjectPermissions;
     projectStatusLabel: string;
-    onClose: () => void;
 };
 
-export function TaskCommentsPanel({
-    task,
-    comments,
-    isLoading,
-    permissions,
-    projectStatusLabel,
-    onClose,
-}: TaskCommentsPanelProps) {
+export function ProjectComments({ projectId, comments, permissions, projectStatusLabel }: ProjectCommentsProps) {
     const titleId = useId();
     const currentUser = useCurrentUser();
     const [editingCommentId, setEditingCommentId] = useState<number | null>(null);
-    const resolution = useActionSubmit((comment: TaskComment) =>
+    const resolution = useActionSubmit((comment: ProjectComment) =>
         setCommentResolutionAction(comment.commentId, comment.resolvedAt === null),
     );
-    const deletion = useEntityDialogs<TaskComment>();
+    const deletion = useEntityDialogs<ProjectComment>();
     const error = resolution.serverError ?? deletion.deleteError;
 
-    function toggleResolved(comment: TaskComment) {
+    function toggleResolved(comment: ProjectComment) {
         deletion.clearDeleteError();
         resolution.submit(comment);
     }
 
-    function requestDelete(comment: TaskComment) {
+    function requestDelete(comment: ProjectComment) {
         resolution.clearError();
         deletion.requestDelete(comment);
     }
@@ -63,33 +51,20 @@ export function TaskCommentsPanel({
     }
 
     return (
-        <section
-            id={getCommentsPanelId(task.taskId)}
-            aria-labelledby={titleId}
-            className="mt-4 rounded-xl border border-teal-200 bg-teal-50/30 p-4"
-        >
-            <div className="mb-3 flex items-start justify-between gap-3">
-                <h4 id={titleId} className="flex min-w-0 items-center gap-2 text-sm font-semibold text-zinc-900">
-                    <MessageSquare size={16} aria-hidden="true" className="shrink-0 text-teal-800" />
-                    <span className="truncate">
-                        Comments · <span className="font-normal">{task.taskName}</span>
-                    </span>
-                </h4>
-                <IconButton icon={X} label="Close comments" onClick={onClose} />
-            </div>
+        <section aria-labelledby={titleId} className="mt-4 border-t border-zinc-100 pt-4">
+            <h3 id={titleId} className="mb-3 flex items-center gap-2 text-sm font-semibold text-zinc-900">
+                <MessageSquare size={16} aria-hidden="true" className="text-teal-800" />
+                Comments <span className="font-normal text-zinc-500">({comments.length})</span>
+            </h3>
 
             <ErrorMessage message={error} className="mb-3" />
 
-            {isLoading ? (
-                <p className="text-sm text-zinc-500" role="status">
-                    Loading comments…
-                </p>
-            ) : comments.length === 0 ? (
+            {comments.length === 0 ? (
                 <p className="text-sm text-zinc-500">
                     {permissions.isCommentWriteAllowed ? 'No comments yet. Start the discussion.' : 'No comments yet.'}
                 </p>
             ) : (
-                <ul className="flex flex-col gap-2" aria-label={`Comments on ${task.taskName}`}>
+                <ul className="flex flex-col gap-2" aria-label="Comments">
                     {comments.map((comment) => (
                         <li key={comment.commentId}>
                             <CommentItem
@@ -114,11 +89,11 @@ export function TaskCommentsPanel({
             <div className="mt-4">
                 {permissions.isCommentWriteAllowed ? (
                     <CommentForm
-                        id={`new-comment-${task.taskId}`}
+                        id={`new-comment-${projectId}`}
                         label="Add a comment"
                         submitLabel="Comment"
                         pendingLabel="Posting…"
-                        onSubmit={(content) => createCommentAction(task.taskId, content)}
+                        onSubmit={(content) => createCommentAction(projectId, content)}
                     />
                 ) : (
                     <p className="rounded-lg bg-zinc-100 px-3 py-2 text-sm text-zinc-600">

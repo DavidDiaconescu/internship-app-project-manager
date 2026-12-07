@@ -6,21 +6,21 @@ import { TextButton } from '@/components/common/text-button';
 import { CommentForm } from '@/components/comments/comment-form';
 import type { ActionResult } from '@/lib/common/action-result';
 import { formatDateTime, getDateTimeParts } from '@/lib/common/format-date';
-import type { TaskComment } from '@/types/comments';
+import type { ProjectComment } from '@/types/comments';
 
 type CommentItemProps = {
-    comment: TaskComment;
+    comment: ProjectComment;
     isEditing: boolean;
     isModifyAllowed: boolean;
     isResolveAllowed: boolean;
     isResolving: boolean;
     isBusy: boolean;
-    onStartEdit: (comment: TaskComment) => void;
+    onStartEdit: (comment: ProjectComment) => void;
     onCancelEdit: () => void;
     onSave: (content: string) => Promise<ActionResult>;
     onSaved: () => void;
-    onToggleResolved: (comment: TaskComment) => void;
-    onDelete: (comment: TaskComment) => void;
+    onToggleResolved: (comment: ProjectComment) => void;
+    onDelete: (comment: ProjectComment) => void;
 };
 
 export function CommentItem({
@@ -125,7 +125,7 @@ export function CommentItem({
 }
 
 type ResolvedNoteProps = {
-    comment: TaskComment;
+    comment: ProjectComment;
     resolvedAt: string;
 };
 

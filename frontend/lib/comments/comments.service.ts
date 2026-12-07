@@ -1,19 +1,19 @@
 import { deleteResource, getJson, sendJson } from '@/lib/common/api';
-import type { TaskComment } from '@/types/comments';
+import type { ProjectComment } from '@/types/comments';
 
-export function listComments(taskId: number): Promise<TaskComment[]> {
-    return getJson(`/tasks/${taskId}/comments`);
+export function listComments(projectId: number): Promise<ProjectComment[]> {
+    return getJson(`/projects/${projectId}/comments`);
 }
 
-export function createComment(taskId: number, commentContent: string): Promise<TaskComment> {
-    return sendJson(`/tasks/${taskId}/comments`, 'POST', { commentContent });
+export function createComment(projectId: number, commentContent: string): Promise<ProjectComment> {
+    return sendJson(`/projects/${projectId}/comments`, 'POST', { commentContent });
 }
 
-export function updateComment(commentId: number, commentContent: string): Promise<TaskComment> {
+export function updateComment(commentId: number, commentContent: string): Promise<ProjectComment> {
     return sendJson(`/comments/${commentId}`, 'PATCH', { commentContent });
 }
 
-export function setCommentResolution(commentId: number, isResolved: boolean): Promise<TaskComment> {
+export function setCommentResolution(commentId: number, isResolved: boolean): Promise<ProjectComment> {
     return sendJson(`/comments/${commentId}/resolution`, 'PUT', { isResolved });
 }
 

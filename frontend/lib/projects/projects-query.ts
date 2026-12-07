@@ -6,7 +6,6 @@ export const LABEL_IDS_PARAM = 'labelIds';
 export const EXPANDED_PARAM = 'expanded';
 export const MEMBERS_PARAM = 'members';
 export const MEMBERS_OPEN = 'open';
-export const SELECTED_TASK_PARAM = 'task';
 
 export function parseProjectsQuery(raw: RawSearchParams): ProjectsQuery {
     const search = firstParam(raw.search)?.trim();
@@ -25,10 +24,6 @@ export function parseProjectsQuery(raw: RawSearchParams): ProjectsQuery {
 
 export function parseExpandedProjectId(raw: RawSearchParams): number | undefined {
     return toPositiveInteger(firstParam(raw[EXPANDED_PARAM]));
-}
-
-export function parseSelectedTaskId(raw: RawSearchParams): number | undefined {
-    return toPositiveInteger(firstParam(raw[SELECTED_TASK_PARAM]));
 }
 
 export function parseIsMembersOpen(raw: RawSearchParams): boolean {

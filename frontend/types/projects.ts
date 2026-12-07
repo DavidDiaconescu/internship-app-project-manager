@@ -1,7 +1,7 @@
 import type { Label } from '@/types/labels';
 import type { UserSummary } from '@/types/auth';
 import type { MemberRole, ProjectMember } from '@/types/members';
-import type { TaskComment } from '@/types/comments';
+import type { ProjectComment } from '@/types/comments';
 import type { Task } from '@/types/tasks';
 
 export const PROJECT_STATUSES = ['active', 'completed', 'archived'] as const;
@@ -67,6 +67,5 @@ export type ExpandedProjectData = {
     members: ProjectMember[];
     candidates: UserSummary[];
     selectedLabelIds: number[];
-    selectedTaskId?: number;
-    comments: TaskComment[];
+    comments: ProjectComment[];
 };
