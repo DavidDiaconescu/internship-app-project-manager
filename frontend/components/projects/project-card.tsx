@@ -100,6 +100,8 @@ export function ProjectCard({ project, isExpanded, expanded, onToggleExpanded, o
                         selectedLabelIds={expanded.selectedLabelIds}
                         permissions={permissions}
                         projectStatusLabel={status.label}
+                        selectedTaskId={expanded.selectedTaskId}
+                        comments={expanded.comments}
                     />
                 </>
             )}

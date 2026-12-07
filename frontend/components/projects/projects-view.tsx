@@ -1,6 +1,7 @@
 'use client';
 
 import { AppHeader } from '@/components/general/app-header';
+import { CurrentUserProvider } from '@/components/auth/current-user-provider';
 import { ProjectList } from '@/components/projects/project-list';
 import { ProjectForm } from '@/components/projects/project-form';
 import { ErrorMessage } from '@/components/common/error-message';
@@ -37,7 +38,7 @@ export function ProjectsView({ user, projects, query, expandedProjectId, expande
     }
 
     return (
-        <>
+        <CurrentUserProvider user={user}>
             <AppHeader user={user} onNewProject={dialogs.openCreate} />
 
             <main className="mx-auto w-full max-w-2xl px-4 py-8 sm:px-6">
@@ -81,6 +82,6 @@ export function ProjectsView({ user, projects, query, expandedProjectId, expande
                 onConfirm={confirmDelete}
                 onCancel={dialogs.cancelDelete}
             />
-        </>
+        </CurrentUserProvider>
     );
 }
