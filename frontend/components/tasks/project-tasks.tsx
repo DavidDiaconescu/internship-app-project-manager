@@ -13,6 +13,10 @@ import { TaskForm } from '@/components/tasks/task-form';
 import { TaskList } from '@/components/tasks/task-list';
 import { useEntityDialogs } from '@/hooks/common/use-entity-dialogs';
 import { useTaskLabelFilter } from '@/hooks/tasks/use-task-label-filter';
+import { usePageParam } from '@/hooks/common/use-page-param';
+import { Pager } from '@/components/common/pager';
+import type { PageInfo } from '@/lib/common/pagination';
+import { TASKS_PAGE_PARAM } from '@/lib/projects/projects-query';
 import { createLabelAction, deleteLabelAction, updateLabelAction } from '@/lib/labels/labels.actions';
 import { createTaskAction, deleteTaskAction, updateTaskAction } from '@/lib/tasks/tasks.actions';
 import type { Label, LabelFormValues } from '@/types/labels';
@@ -22,7 +26,7 @@ import type { Task, TaskFormValues } from '@/types/tasks';
 type ProjectTasksProps = {
     projectId: number;
     tasks: Task[];
-    totalTasks: number;
+    taskPageInfo: PageInfo;
     labels: Label[];
     selectedLabelIds: number[];
     permissions: ProjectPermissions;
@@ -32,7 +36,7 @@ type ProjectTasksProps = {
 export function ProjectTasks({
     projectId,
     tasks,
-    totalTasks,
+    taskPageInfo,
     labels,
     selectedLabelIds,
     permissions,
@@ -41,6 +45,8 @@ export function ProjectTasks({
     const dialogs = useEntityDialogs<Task>();
     const taskToDelete = dialogs.itemToDelete;
     const filter = useTaskLabelFilter(selectedLabelIds);
+    const pager = usePageParam(TASKS_PAGE_PARAM);
+    const isLoadingTasks = filter.isPending || pager.isPending;
     const [isManagingLabels, setIsManagingLabels] = useState(false);
 
     function createLabel(values: LabelFormValues) {
@@ -68,7 +74,7 @@ export function ProjectTasks({
     return (
         <section className="mt-4 border-t border-zinc-100 pt-4" aria-label="Project tasks">
             <h3 className="mb-3 text-sm font-semibold text-zinc-900">
-                Tasks <span className="font-normal text-zinc-500">({totalTasks})</span>
+                Tasks <span className="font-normal text-zinc-500">({taskPageInfo.total})</span>
             </h3>
 
             {(labels.length > 0 || permissions.isTaskEditAllowed) && (
@@ -103,7 +109,7 @@ export function ProjectTasks({
 
             <ErrorMessage message={dialogs.deleteError} className="mb-3" />
 
-            <div className={`transition-opacity ${filter.isPending ? 'opacity-60' : ''}`} aria-busy={filter.isPending}>
+            <div className={`transition-opacity ${isLoadingTasks ? 'opacity-60' : ''}`} aria-busy={isLoadingTasks}>
                 {filter.isFiltering && tasks.length === 0 ? (
                     <EmptyState
                         title="No matching tasks"
@@ -124,6 +130,8 @@ export function ProjectTasks({
                     />
                 )}
             </div>
+
+            <Pager {...taskPageInfo} label="Task pages" isPending={pager.isPending} onPageChange={pager.setPage} />
 
             <ReusableModal
                 isOpen={dialogs.isFormOpen}

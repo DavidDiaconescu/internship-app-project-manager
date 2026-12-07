@@ -2,7 +2,7 @@
 
 import { useOptimistic } from 'react';
 import { useReplaceSearchParams } from '@/hooks/common/use-replace-search-params';
-import { LABEL_IDS_PARAM } from '@/lib/projects/projects-query';
+import { LABEL_IDS_PARAM, TASKS_PAGE_PARAM } from '@/lib/projects/projects-query';
 
 export function useTaskLabelFilter(appliedLabelIds: number[]) {
     const { replaceSearchParams, isPending } = useReplaceSearchParams();
@@ -16,6 +16,7 @@ export function useTaskLabelFilter(appliedLabelIds: number[]) {
                 } else {
                     params.delete(LABEL_IDS_PARAM);
                 }
+                params.delete(TASKS_PAGE_PARAM);
                 return params;
             },
             { onStart: () => setOptimisticLabelIds(labelIds) },
