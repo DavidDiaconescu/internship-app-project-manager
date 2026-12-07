@@ -11,6 +11,6 @@ import { UserModule } from '../users/user.module.js';
   imports: [TypeOrmModule.forFeature([ProjectMember]), UserModule],
   controllers: [MemberController],
   providers: [MemberRepo, ProjectAccessService, MemberService],
-  exports: [ProjectAccessService],
+  exports: [ProjectAccessService, MemberService],
 })
 export class MemberModule {}

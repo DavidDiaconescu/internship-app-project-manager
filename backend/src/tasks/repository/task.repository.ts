@@ -8,6 +8,8 @@ import {
   Repository,
 } from 'typeorm';
 import { Task } from '../entities/task.entity.js';
+import { TaskStatusChange } from '../entities/task-status-change.entity.js';
+import type { StatusTracking } from '../types/task-status.types.js';
 import type { Label } from '../../labels/entities/label.entity.js';
 import type { FindTasksOptions } from '../types/task-query.types.js';
 import {
@@ -36,14 +38,24 @@ export class TaskRepo {
   create(
     projectId: number,
     data: Partial<Task>,
-    labelIds: number[] = [],
+    labelIds: number[],
+    tracking: StatusTracking,
   ): Promise<Task> {
-    const task = this.repository.create({
-      ...data,
-      projectId,
-      labels: labelIds.map((labelId) => ({ labelId })),
+    return this.repository.manager.transaction(async (manager) => {
+      const task = await manager.save(
+        manager.create(Task, {
+          ...data,
+          ...tracking.timestamps,
+          projectId,
+          labels: labelIds.map((labelId) => ({ labelId })),
+        }),
+      );
+      await manager.insert(TaskStatusChange, {
+        ...tracking.change,
+        taskId: task.taskId,
+      });
+      return task;
     });
-    return this.repository.save(task);
   }
 
   async findAll(options: FindTasksOptions = {}): Promise<PaginatedTasks> {
@@ -114,12 +126,24 @@ export class TaskRepo {
     });
   }
 
-  async update(id: number, data: Partial<Task>): Promise<void> {
-    const changes = withoutUndefined(data);
+  async update(
+    id: number,
+    data: Partial<Task>,
+    tracking?: StatusTracking,
+  ): Promise<void> {
+    const changes = { ...withoutUndefined(data), ...tracking?.timestamps };
 
-    if (Object.keys(changes).length > 0) {
-      await this.repository.update(id, changes);
-    }
+    await this.repository.manager.transaction(async (manager) => {
+      if (Object.keys(changes).length > 0) {
+        await manager.update(Task, id, changes);
+      }
+      if (tracking) {
+        await manager.insert(TaskStatusChange, {
+          ...tracking.change,
+          taskId: id,
+        });
+      }
+    });
   }
 
   async remove(id: number): Promise<void> {
