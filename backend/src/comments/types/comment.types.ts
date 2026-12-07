@@ -4,7 +4,7 @@ export type CommentUser = Pick<UserSummary, 'userId' | 'userName'>;
 
 export type CommentResponse = {
   commentId: number;
-  taskId: number;
+  projectId: number;
   commentContent: string;
   author: CommentUser;
   createdAt: Date;

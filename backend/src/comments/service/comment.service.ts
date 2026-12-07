@@ -4,11 +4,10 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { CommentRepo } from '../repository/comment.repository.js';
-import { TaskComment } from '../entities/task-comment.entity.js';
+import { ProjectComment } from '../entities/project-comment.entity.js';
 import { CommentContentDto } from '../dto/comment-content.dto.js';
 import { SetCommentResolutionDto } from '../dto/set-comment-resolution.dto.js';
 import type { CommentResponse, CommentUser } from '../types/comment.types.js';
-import { TaskService } from '../../tasks/service/task.service.js';
 import { ProjectAccessService } from '../../members/service/project-access.service.js';
 import { MemberRole } from '../../members/entities/member-role.enum.js';
 import type { ProjectAccess } from '../../members/types/member.types.js';
@@ -18,25 +17,24 @@ import { User } from '../../users/entities/user.entity.js';
 export class CommentService {
   constructor(
     private readonly commentRepo: CommentRepo,
-    private readonly taskService: TaskService,
     private readonly projectAccess: ProjectAccessService,
   ) {}
 
-  async findAll(taskId: number, userId: number): Promise<CommentResponse[]> {
-    await this.taskService.findWithAccess(taskId, userId);
-    const comments = await this.commentRepo.findAll(taskId);
+  async findAll(projectId: number, userId: number): Promise<CommentResponse[]> {
+    await this.projectAccess.getRole(projectId, userId);
+    const comments = await this.commentRepo.findAll(projectId);
     return comments.map(toCommentResponse);
   }
 
   async create(
-    taskId: number,
+    projectId: number,
     dto: CommentContentDto,
     userId: number,
   ): Promise<CommentResponse> {
-    const { project } = await this.taskService.findWithAccess(taskId, userId);
+    const { project } = await this.projectAccess.getAccess(projectId, userId);
     this.projectAccess.assertActive(project, 'Comments');
     const id = await this.commentRepo.create(
-      taskId,
+      projectId,
       userId,
       dto.commentContent,
     );
@@ -88,14 +86,14 @@ export class CommentService {
   private async findWithAccess(
     id: number,
     userId: number,
-  ): Promise<ProjectAccess & { comment: TaskComment }> {
+  ): Promise<ProjectAccess & { comment: ProjectComment }> {
     const notFoundMessage = `Comment with id ${id} not found`;
     const comment = await this.commentRepo.findOne(id);
     if (!comment) {
       throw new NotFoundException(notFoundMessage);
     }
     const { role, project } = await this.projectAccess.requireResourceAccess(
-      comment.task,
+      comment,
       userId,
       notFoundMessage,
     );
@@ -111,7 +109,7 @@ export class CommentService {
   }
 
   private assertCanModify(
-    comment: TaskComment,
+    comment: ProjectComment,
     role: MemberRole,
     userId: number,
   ): void {
@@ -127,10 +125,10 @@ function toCommentUser(user: User): CommentUser {
   return { userId: user.userId, userName: user.userName };
 }
 
-function toCommentResponse(comment: TaskComment): CommentResponse {
+function toCommentResponse(comment: ProjectComment): CommentResponse {
   return {
     commentId: comment.commentId,
-    taskId: comment.taskId,
+    projectId: comment.projectId,
     commentContent: comment.commentContent,
     author: toCommentUser(comment.author),
     createdAt: comment.createdAt,

@@ -6,14 +6,13 @@ import {
   JoinColumn,
   ManyToOne,
   PrimaryGeneratedColumn,
-  type Relation,
 } from 'typeorm';
-import { Task } from '../../tasks/entities/task.entity.js';
+import { Project } from '../../projects/entities/project.entity.js';
 import { User } from '../../users/entities/user.entity.js';
 import { COMMENT_CONTENT_MAX } from '../../common/constants/comment.constants.js';
 
-@Entity('taskComment')
-export class TaskComment {
+@Entity('projectComment')
+export class ProjectComment {
   @PrimaryGeneratedColumn()
   commentId: number;
 
@@ -22,14 +21,11 @@ export class TaskComment {
 
   @Column()
   @Index()
-  taskId: number;
+  projectId: number;
 
-  @ManyToOne(() => Task, (task) => task.comments, {
-    nullable: false,
-    onDelete: 'CASCADE',
-  })
-  @JoinColumn({ name: 'taskId' })
-  task: Relation<Task>;
+  @ManyToOne(() => Project, { nullable: false, onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'projectId' })
+  project: Project;
 
   @Column()
   authorId: number;
