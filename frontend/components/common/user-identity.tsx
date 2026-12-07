@@ -1,9 +1,9 @@
-import type { UserSummary } from '@/types/auth';
+import type { User } from '@/types/auth';
 
 type UserIdentityVariant = 'default' | 'inverse';
 
 type UserIdentityProps = {
-    user: Pick<UserSummary, 'userName' | 'userEmail'>;
+    user: Pick<User, 'userName'> & Partial<Pick<User, 'userEmail'>>;
     variant?: UserIdentityVariant;
 };
 
@@ -26,7 +26,7 @@ export function UserIdentity({ user, variant = 'default' }: UserIdentityProps) {
     return (
         <div className={classes.wrapper}>
             <p className={classes.name}>{user.userName}</p>
-            <p className={classes.email}>{user.userEmail}</p>
+            {user.userEmail && <p className={classes.email}>{user.userEmail}</p>}
         </div>
     );
 }

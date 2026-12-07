@@ -1,6 +1,8 @@
 'use client';
+import Link from 'next/link';
 import type { ExpandedProjectData, Project } from '@/types/projects';
-import { CalendarDays, ChevronDown, Pencil, Trash2 } from 'lucide-react';
+import { CalendarDays, ChartColumn, ChevronDown, Pencil, Trash2 } from 'lucide-react';
+import { getButtonClasses } from '@/components/common/button';
 import { DetailItem } from '@/components/common/detail-item';
 import { IconButton } from '@/components/common/icon-button';
 import { ProjectMembers } from '@/components/members/project-members';
@@ -11,6 +13,7 @@ import { formatDate } from '@/lib/common/format-date';
 import { getStatusStyle } from '@/lib/projects/project-status';
 import { getProjectPermissions } from '@/lib/projects/project-permissions';
 import { getRoleStyle } from '@/lib/members/member-role';
+import { getProjectAnalyticsPath } from '@/lib/common/routes';
 
 type ProjectCardProps = {
     project: Project;
@@ -85,13 +88,20 @@ export function ProjectCard({ project, isExpanded, expanded, onToggleExpanded, o
                         <DetailItem label="Created">{formatDate(project.createdAt, { withTime: true })}</DetailItem>
                         <DetailItem label="Project ID">#{project.projectId}</DetailItem>
                     </dl>
-                    <div className="mt-4">
+                    <div className="mt-4 flex flex-wrap gap-2">
                         <ProjectMembers
                             projectId={project.projectId}
                             members={expanded.members}
                             candidates={expanded.candidates}
                             isManageAllowed={permissions.isProjectManageAllowed}
                         />
+                        <Link
+                            href={getProjectAnalyticsPath(project.projectId)}
+                            className={getButtonClasses('secondary')}
+                        >
+                            <ChartColumn size={16} aria-hidden="true" />
+                            Analytics
+                        </Link>
                     </div>
                     <ProjectTasks
                         projectId={project.projectId}
@@ -99,6 +109,7 @@ export function ProjectCard({ project, isExpanded, expanded, onToggleExpanded, o
                         taskPageInfo={expanded.taskPageInfo}
                         labels={expanded.labels}
                         selectedLabelIds={expanded.selectedLabelIds}
+                        timeLog={expanded.timeLog}
                         permissions={permissions}
                         projectStatusLabel={status.label}
                     />

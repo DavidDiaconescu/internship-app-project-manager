@@ -25,13 +25,11 @@ const variantClasses: Record<ButtonVariant, string> = {
     inverse: 'bg-white font-semibold text-teal-900 hover:bg-teal-50 focus-visible:outline-white',
 };
 
+export function getButtonClasses(variant: ButtonVariant = 'primary', size: ButtonSize = 'md'): string {
+    return `${baseClasses} ${sizeClasses[size]} ${variantClasses[variant]}`;
+}
+
 // default "button": never submits a form by accident
 export function Button({ variant = 'primary', size = 'md', type = 'button', className = '', ...props }: ButtonProps) {
-    return (
-        <button
-            type={type}
-            className={`${baseClasses} ${sizeClasses[size]} ${variantClasses[variant]} ${className}`}
-            {...props}
-        />
-    );
+    return <button type={type} className={`${getButtonClasses(variant, size)} ${className}`} {...props} />;
 }

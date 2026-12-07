@@ -15,6 +15,7 @@ export function getProjectPermissions(project: Project): ProjectPermissions {
         isDoneTaskReopenAllowed: isOwner,
         isCommentWriteAllowed: isActive,
         isAnyCommentModifyAllowed: isOwner && isActive,
+        isWorkSessionAllowed: isActive,
     };
 }
 

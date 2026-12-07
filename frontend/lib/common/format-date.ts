@@ -28,6 +28,11 @@ export function formatDate(isoDate: string, options: { withTime?: boolean } = {}
     return `${day}, ${parts.hour}:${parts.minute}`;
 }
 
+export function formatShortDate(isoDate: string): string {
+    const parts = getParts(new Date(isoDate));
+    return `${Number(parts.day)} ${MONTHS[Number(parts.month) - 1]}`;
+}
+
 export function getDateTimeParts(isoDate: string): { date: string; time: string } {
     const parts = getParts(new Date(isoDate));
     return { date: `${parts.day}.${parts.month}.${parts.year}`, time: `${parts.hour}:${parts.minute}` };

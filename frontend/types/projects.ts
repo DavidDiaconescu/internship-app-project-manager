@@ -1,6 +1,7 @@
 import type { PageInfo } from '@/lib/common/pagination';
 import type { Label } from '@/types/labels';
 import type { UserSummary } from '@/types/auth';
+import type { TaskTimeLog } from '@/types/work-sessions';
 import type { MemberRole, ProjectMember } from '@/types/members';
 import type { ProjectComment } from '@/types/comments';
 import type { Task } from '@/types/tasks';
@@ -39,6 +40,7 @@ export type ProjectPermissions = {
     isDoneTaskReopenAllowed: boolean;
     isCommentWriteAllowed: boolean;
     isAnyCommentModifyAllowed: boolean;
+    isWorkSessionAllowed: boolean;
 };
 
 export type ProjectInput = {
@@ -52,6 +54,8 @@ export type ProjectFormValues = {
     projectDescription?: string;
     projectStatus: ProjectStatus;
 };
+
+export type ProjectOption = Pick<Project, 'projectId' | 'projectName'>;
 
 export type ProjectsQuery = {
     search?: string;
@@ -69,4 +73,5 @@ export type ExpandedProjectData = {
     candidates: UserSummary[];
     selectedLabelIds: number[];
     comments: ProjectComment[];
+    timeLog: TaskTimeLog | null;
 };

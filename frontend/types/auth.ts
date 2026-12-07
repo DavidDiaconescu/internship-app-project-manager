@@ -5,7 +5,7 @@ export type User = {
     createdAt: string;
 };
 
-export type UserSummary = Pick<User, 'userId' | 'userName' | 'userEmail'>;
+export type UserSummary = Pick<User, 'userId' | 'userName'>;
 
 export type LoginInput = {
     userEmail: string;

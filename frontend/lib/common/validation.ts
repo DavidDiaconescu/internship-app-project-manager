@@ -7,6 +7,7 @@ export const EMAIL_MAX = 254;
 export const PASSWORD_MIN = 8;
 export const PASSWORD_MAX = 72;
 export const COMMENT_CONTENT_MAX = 2000;
+export const SESSION_NOTE_MAX = 500;
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

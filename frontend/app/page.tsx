@@ -2,8 +2,8 @@ import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
 import { ProjectsView } from '@/components/projects/projects-view';
 import { fallbackOnStatus } from '@/lib/common/api';
-import { getCurrentUser } from '@/lib/auth/auth.service';
-import { HOME_PATH, LOGOUT_PATH } from '@/lib/common/routes';
+import { loadCurrentUser } from '@/lib/auth/current-user';
+import { HOME_PATH } from '@/lib/common/routes';
 import { getPageCount, type PageInfo } from '@/lib/common/pagination';
 import { HTTP_STATUS } from '@/lib/common/http-status';
 import { listLabels } from '@/lib/labels/labels.service';
@@ -17,13 +17,16 @@ import {
     parseLabelIds,
     parseProjectsQuery,
     parseTasksPage,
+    parseTimeLogTaskId,
     PAGE_PARAM,
     TASKS_PAGE_PARAM,
 } from '@/lib/projects/projects-query';
 import { toUrlSearchParams, type RawSearchParams } from '@/lib/common/search-params';
 import { listTasks } from '@/lib/tasks/tasks.service';
-import type { User, UserSummary } from '@/types/auth';
+import { getActiveSession, listTaskSessions } from '@/lib/work-sessions/work-sessions.service';
+import type { UserSummary } from '@/types/auth';
 import type { ExpandedProjectData, Project } from '@/types/projects';
+import type { TaskTimeLog } from '@/types/work-sessions';
 
 type PageProps = {
     searchParams: Promise<RawSearchParams>;
@@ -42,6 +45,7 @@ const EMPTY_EXPANDED_PROJECT: ExpandedProjectData = {
     candidates: [],
     selectedLabelIds: [],
     comments: [],
+    timeLog: null,
 };
 
 async function fetchExpandedProject(
@@ -65,6 +69,7 @@ async function fetchExpandedProject(
             candidates: [],
             selectedLabelIds: labelIds,
             comments,
+            timeLog: null,
         },
     };
 }
@@ -85,6 +90,12 @@ async function loadCandidates(project: Project | undefined, isMembersOpen: boole
     return listCandidates(project.projectId);
 }
 
+async function loadTimeLog(projectId: number | undefined, taskId: number | undefined): Promise<TaskTimeLog | null> {
+    if (projectId === undefined || taskId === undefined) return null;
+    const sessions = await fallbackOnStatus(listTaskSessions(taskId), HTTP_STATUS.NOT_FOUND, null);
+    return { taskId, sessions };
+}
+
 function redirectPastLastPage(raw: RawSearchParams, paramName: string, { page, limit, total }: PageInfo): void {
     const lastPage = getPageCount(total, limit);
     if (page <= lastPage) return;
@@ -99,19 +110,14 @@ function redirectPastLastPage(raw: RawSearchParams, paramName: string, { page, l
     redirect(queryString ? `${HOME_PATH}?${queryString}` : HOME_PATH);
 }
 
-async function loadCurrentUser(): Promise<User> {
-    const user = await fallbackOnStatus<User | null>(getCurrentUser(), HTTP_STATUS.NOT_FOUND, null);
-    if (!user) redirect(LOGOUT_PATH);
-    return user;
-}
-
 // must stay inside <Suspense>
 async function ProjectsSection({ searchParams }: PageProps) {
     const raw = await searchParams;
     const query = parseProjectsQuery(raw);
 
-    const [user, data, expanded] = await Promise.all([
+    const [user, { activeSession }, data, expanded] = await Promise.all([
         loadCurrentUser(),
+        getActiveSession(),
         listProjects(query),
         loadExpandedProject(parseExpandedProjectId(raw), parseLabelIds(raw), parseTasksPage(raw)),
     ]);
@@ -121,16 +127,20 @@ async function ProjectsSection({ searchParams }: PageProps) {
     }
 
     const expandedProject = data.items.find((project) => project.projectId === expanded.expandedProjectId);
-    const candidates = await loadCandidates(expandedProject, parseIsMembersOpen(raw));
+    const [candidates, timeLog] = await Promise.all([
+        loadCandidates(expandedProject, parseIsMembersOpen(raw)),
+        loadTimeLog(expanded.expandedProjectId, parseTimeLogTaskId(raw)),
+    ]);
 
     return (
         <ProjectsView
             user={user}
+            activeSession={activeSession}
             projects={data.items}
             pageInfo={{ page: data.page, limit: data.limit, total: data.total }}
             query={query}
             expandedProjectId={expanded.expandedProjectId}
-            expanded={{ ...expanded.data, candidates }}
+            expanded={{ ...expanded.data, candidates, timeLog }}
         />
     );
 }

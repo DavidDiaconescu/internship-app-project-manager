@@ -31,7 +31,7 @@ export function CandidateList({ candidates, isLoading, pendingUserId, isPending,
                                 variant="secondary"
                                 onClick={() => onAdd(candidate)}
                                 disabled={isPending}
-                                aria-label={`Add ${candidate.userName} (${candidate.userEmail})`}
+                                aria-label={`Add ${candidate.userName}`}
                                 aria-busy={pendingUserId === candidate.userId}
                             >
                                 <UserPlus size={16} aria-hidden="true" />

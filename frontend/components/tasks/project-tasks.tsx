@@ -22,6 +22,7 @@ import { createTaskAction, deleteTaskAction, updateTaskAction } from '@/lib/task
 import type { Label, LabelFormValues } from '@/types/labels';
 import type { ProjectPermissions } from '@/types/projects';
 import type { Task, TaskFormValues } from '@/types/tasks';
+import type { TaskTimeLog } from '@/types/work-sessions';
 
 type ProjectTasksProps = {
     projectId: number;
@@ -29,6 +30,7 @@ type ProjectTasksProps = {
     taskPageInfo: PageInfo;
     labels: Label[];
     selectedLabelIds: number[];
+    timeLog: TaskTimeLog | null;
     permissions: ProjectPermissions;
     projectStatusLabel: string;
 };
@@ -39,6 +41,7 @@ export function ProjectTasks({
     taskPageInfo,
     labels,
     selectedLabelIds,
+    timeLog,
     permissions,
     projectStatusLabel,
 }: ProjectTasksProps) {
@@ -124,6 +127,7 @@ export function ProjectTasks({
                 ) : (
                     <TaskList
                         tasks={tasks}
+                        timeLog={timeLog}
                         permissions={permissions}
                         onEdit={dialogs.openEdit}
                         onDelete={dialogs.requestDelete}
