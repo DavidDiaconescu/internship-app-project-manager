@@ -1,8 +1,8 @@
-import { CheckCircle2, Pencil, Trash2 } from 'lucide-react';
+import { CheckCircle2, Pencil, RotateCcw, Trash2 } from 'lucide-react';
 import { Avatar } from '@/components/common/avatar';
 import { Badge } from '@/components/common/badge';
 import { IconButton } from '@/components/common/icon-button';
-import { TextButton } from '@/components/common/text-button';
+import { Button } from '@/components/common/button';
 import { CommentForm } from '@/components/comments/comment-form';
 import type { ActionResult } from '@/lib/common/action-result';
 import { formatDateTime, getDateTimeParts } from '@/lib/common/format-date';
@@ -92,16 +92,21 @@ export function CommentItem({
             {!isEditing && (isResolveAllowed || isModifyAllowed) && (
                 <div className="flex shrink-0 items-start gap-1">
                     {isResolveAllowed && (
-                        <TextButton
-                            variant="accent"
-                            size="xs"
+                        <Button
+                            variant={isResolved ? 'outline' : 'primary'}
+                            size="sm"
                             onClick={() => onToggleResolved(comment)}
                             disabled={isBusy}
                             aria-busy={isResolving}
-                            className="h-9 px-1"
+                            className="mt-0.5"
                         >
+                            {isResolved ? (
+                                <RotateCcw size={14} aria-hidden="true" />
+                            ) : (
+                                <CheckCircle2 size={14} aria-hidden="true" />
+                            )}
                             {isResolving ? 'Saving…' : isResolved ? 'Unsolve' : 'Solve'}
-                        </TextButton>
+                        </Button>
                     )}
                     {isModifyAllowed && (
                         <>
