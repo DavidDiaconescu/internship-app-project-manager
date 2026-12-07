@@ -25,6 +25,7 @@
     "migration:run": "npm run build && typeorm migration:run -d dist/database/data-source.js",
     "migration:revert": "npm run build && typeorm migration:revert -d dist/database/data-source.js",
     "migration:show": "npm run build && typeorm migration:show -d dist/database/data-source.js",
+    "seed": "npm run build && node dist/database/seeds/demo-seed.js",
     "ci": "npm run lint && npm run format:check && tsc --noEmit -p tsconfig.json && npm run test && npm run build"
   },
   "dependencies": {
