@@ -16,3 +16,5 @@ export type ProjectAccess = {
 export type ResourceAccess<T> = ProjectAccess & {
   resource: T;
 };
+
+export type ProjectContent = 'Tasks' | 'Labels' | 'Comments';

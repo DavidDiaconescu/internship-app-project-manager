@@ -5,6 +5,7 @@ import { TaskModule } from './tasks/task.module.js';
 import { LabelModule } from './labels/label.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { MemberModule } from './members/member.module.js';
+import { CommentModule } from './comments/comment.module.js';
 
 @Module({
   imports: [
@@ -20,6 +21,8 @@ import { MemberModule } from './members/member.module.js';
     AuthModule,
     // MemberController, MemberService, MemberRepo and ProjectAccessService
     MemberModule,
+    // CommentController, CommentService and CommentRepo
+    CommentModule,
   ],
 })
 export class AppModule {}
