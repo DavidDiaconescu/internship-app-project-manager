@@ -11,8 +11,7 @@ import {
 import { MemberService } from '../service/member.service.js';
 import { AddMemberDto } from '../dto/add-member.dto.js';
 import type { MemberResponse, UserSummary } from '../types/member.types.js';
-import { CurrentUser } from '../../auth/decorators/current-user.decorator.js';
-import type { JwtPayload } from '../../auth/types/auth.types.js';
+import { CurrentUserId } from '../../auth/decorators/current-user-id.decorator.js';
 
 @Controller('projects/:projectId/members')
 export class MemberController {
@@ -22,28 +21,28 @@ export class MemberController {
   @Get()
   findAll(
     @Param('projectId', ParseIntPipe) projectId: number,
-    @CurrentUser() user: JwtPayload,
+    @CurrentUserId() currentUserId: number,
   ): Promise<MemberResponse[]> {
-    return this.memberService.findAll(projectId, user.sub);
+    return this.memberService.findAll(projectId, currentUserId);
   }
 
   // example: GET /projects/3/members/candidates
   @Get('candidates')
   findCandidates(
     @Param('projectId', ParseIntPipe) projectId: number,
-    @CurrentUser() user: JwtPayload,
+    @CurrentUserId() currentUserId: number,
   ): Promise<UserSummary[]> {
-    return this.memberService.findCandidates(projectId, user.sub);
+    return this.memberService.findCandidates(projectId, currentUserId);
   }
 
   // example: POST /projects/3/members
   @Post()
   add(
     @Param('projectId', ParseIntPipe) projectId: number,
-    @CurrentUser() user: JwtPayload,
+    @CurrentUserId() currentUserId: number,
     @Body() addMemberDto: AddMemberDto,
   ): Promise<MemberResponse> {
-    return this.memberService.add(projectId, user.sub, addMemberDto);
+    return this.memberService.add(projectId, currentUserId, addMemberDto);
   }
 
   // example: DELETE /projects/3/members/7
@@ -52,8 +51,8 @@ export class MemberController {
   remove(
     @Param('projectId', ParseIntPipe) projectId: number,
     @Param('userId', ParseIntPipe) userId: number,
-    @CurrentUser() user: JwtPayload,
+    @CurrentUserId() currentUserId: number,
   ): Promise<void> {
-    return this.memberService.remove(projectId, user.sub, userId);
+    return this.memberService.remove(projectId, currentUserId, userId);
   }
 }

@@ -18,8 +18,7 @@ import type {
   PaginatedProjectsWithRole,
   ProjectWithRole,
 } from '../types/project.types.js';
-import { CurrentUser } from '../../auth/decorators/current-user.decorator.js';
-import type { JwtPayload } from '../../auth/types/auth.types.js';
+import { CurrentUserId } from '../../auth/decorators/current-user-id.decorator.js';
 
 @Controller('projects')
 export class ProjectController {
@@ -29,27 +28,27 @@ export class ProjectController {
   @Get()
   findAll(
     @Query() query: ProjectsQueryDto,
-    @CurrentUser() user: JwtPayload,
+    @CurrentUserId() currentUserId: number,
   ): Promise<PaginatedProjectsWithRole> {
-    return this.projectService.findAll(user.sub, query);
+    return this.projectService.findAll(currentUserId, query);
   }
 
   // example: GET /projects/5
   @Get(':id')
   findOne(
     @Param('id', ParseIntPipe) id: number,
-    @CurrentUser() user: JwtPayload,
+    @CurrentUserId() currentUserId: number,
   ): Promise<ProjectWithRole> {
-    return this.projectService.findOneForUser(id, user.sub);
+    return this.projectService.findOneForUser(id, currentUserId);
   }
 
   // example: POST /projects
   @Post()
   create(
     @Body() createProjectDto: CreateProjectDto,
-    @CurrentUser() user: JwtPayload,
+    @CurrentUserId() currentUserId: number,
   ): Promise<ProjectWithRole> {
-    return this.projectService.create(createProjectDto, user.sub);
+    return this.projectService.create(createProjectDto, currentUserId);
   }
 
   // example: PATCH /projects/5
@@ -57,9 +56,9 @@ export class ProjectController {
   update(
     @Param('id', ParseIntPipe) id: number,
     @Body() updateProjectDto: UpdateProjectDto,
-    @CurrentUser() user: JwtPayload,
+    @CurrentUserId() currentUserId: number,
   ): Promise<ProjectWithRole> {
-    return this.projectService.update(id, updateProjectDto, user.sub);
+    return this.projectService.update(id, updateProjectDto, currentUserId);
   }
 
   // example: DELETE /projects/5
@@ -67,8 +66,8 @@ export class ProjectController {
   @HttpCode(204)
   remove(
     @Param('id', ParseIntPipe) id: number,
-    @CurrentUser() user: JwtPayload,
+    @CurrentUserId() currentUserId: number,
   ): Promise<void> {
-    return this.projectService.remove(id, user.sub);
+    return this.projectService.remove(id, currentUserId);
   }
 }

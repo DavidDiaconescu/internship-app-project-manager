@@ -9,8 +9,6 @@ import type { ResourceAccess } from '../../members/types/member.types.js';
 
 const DUPLICATE_LABEL_MESSAGE =
   'A label with this name already exists in this project';
-const READ_ONLY_LABELS_MESSAGE =
-  'Labels can only be changed on active projects';
 
 @Injectable()
 export class LabelService {
@@ -29,7 +27,7 @@ export class LabelService {
       userId,
     );
     this.projectAccess.assertOwnerRole(role);
-    this.projectAccess.assertActive(project, READ_ONLY_LABELS_MESSAGE);
+    this.projectAccess.assertActive(project, 'Labels');
     return rejectDuplicate(
       () => this.labelRepo.create(projectId, dto),
       DUPLICATE_LABEL_MESSAGE,
@@ -57,7 +55,7 @@ export class LabelService {
   ): Promise<Label> {
     const { role, project } = await this.findWithAccess(id, userId);
     this.projectAccess.assertOwnerRole(role);
-    this.projectAccess.assertActive(project, READ_ONLY_LABELS_MESSAGE);
+    this.projectAccess.assertActive(project, 'Labels');
     await rejectDuplicate(
       () => this.labelRepo.update(id, dto),
       DUPLICATE_LABEL_MESSAGE,
@@ -68,7 +66,7 @@ export class LabelService {
   async remove(id: number, userId: number): Promise<void> {
     const { role, project } = await this.findWithAccess(id, userId);
     this.projectAccess.assertOwnerRole(role);
-    this.projectAccess.assertActive(project, READ_ONLY_LABELS_MESSAGE);
+    this.projectAccess.assertActive(project, 'Labels');
     await this.labelRepo.remove(id);
   }
 

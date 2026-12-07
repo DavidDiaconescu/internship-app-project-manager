@@ -11,5 +11,6 @@ import { LabelModule } from '../labels/label.module.js';
   imports: [TypeOrmModule.forFeature([Task]), LabelModule, MemberModule],
   controllers: [TaskController],
   providers: [TaskService, TaskRepo],
+  exports: [TaskService],
 })
 export class TaskModule {}

@@ -16,8 +16,6 @@ import { ProjectAccessService } from '../../members/service/project-access.servi
 import { MemberRole } from '../../members/entities/member-role.enum.js';
 import type { ResourceAccess } from '../../members/types/member.types.js';
 
-const READ_ONLY_TASKS_MESSAGE = 'Tasks can only be changed on active projects';
-
 @Injectable()
 export class TaskService {
   constructor(
@@ -32,7 +30,7 @@ export class TaskService {
     userId: number,
   ): Promise<Task> {
     const { project } = await this.projectAccess.getAccess(projectId, userId);
-    this.projectAccess.assertActive(project, READ_ONLY_TASKS_MESSAGE);
+    this.projectAccess.assertActive(project, 'Tasks');
 
     const { labelIds, ...data } = dto;
     if (labelIds?.length) {
@@ -53,6 +51,17 @@ export class TaskService {
     return this.taskRepo.findAll({ ...options, projectId });
   }
 
+  async findWithAccess(
+    id: number,
+    userId: number,
+  ): Promise<ResourceAccess<Task>> {
+    return this.projectAccess.requireResourceAccess(
+      await this.taskRepo.findOne(id),
+      userId,
+      `Task with id ${id} not found`,
+    );
+  }
+
   async findOneForUser(id: number, userId: number): Promise<Task> {
     const { resource: task } = await this.findWithAccess(id, userId);
     return task;
@@ -65,7 +74,7 @@ export class TaskService {
       project,
     } = await this.findWithAccess(id, userId);
     this.assertDoneStatusCanChange(task, dto.taskStatus, role);
-    this.projectAccess.assertActive(project, READ_ONLY_TASKS_MESSAGE);
+    this.projectAccess.assertActive(project, 'Tasks');
     await this.taskRepo.update(id, dto);
     return this.findOne(id);
   }
@@ -73,7 +82,7 @@ export class TaskService {
   async remove(id: number, userId: number): Promise<void> {
     const { role, project } = await this.findWithAccess(id, userId);
     this.projectAccess.assertOwnerRole(role);
-    this.projectAccess.assertActive(project, READ_ONLY_TASKS_MESSAGE);
+    this.projectAccess.assertActive(project, 'Tasks');
     await this.taskRepo.remove(id);
   }
 
@@ -83,7 +92,7 @@ export class TaskService {
     userId: number,
   ): Promise<Task> {
     const { resource: task, project } = await this.findWithAccess(id, userId);
-    this.projectAccess.assertActive(project, READ_ONLY_TASKS_MESSAGE);
+    this.projectAccess.assertActive(project, 'Tasks');
     this.assertLabelsCanChange(task.taskStatus);
 
     if (dto.labelIds.length > 0) {
@@ -100,17 +109,6 @@ export class TaskService {
       throw new NotFoundException(`Task with id ${id} not found`);
     }
     return found;
-  }
-
-  private async findWithAccess(
-    id: number,
-    userId: number,
-  ): Promise<ResourceAccess<Task>> {
-    return this.projectAccess.requireResourceAccess(
-      await this.taskRepo.findOne(id),
-      userId,
-      `Task with id ${id} not found`,
-    );
   }
 
   private assertDoneStatusCanChange(

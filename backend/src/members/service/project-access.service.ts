@@ -8,7 +8,11 @@ import { MemberRepo } from '../repository/member.repository.js';
 import { MemberRole } from '../entities/member-role.enum.js';
 import { Project } from '../../projects/entities/project.entity.js';
 import { ProjectStatus } from '../../projects/entities/project-status.enum.js';
-import type { ProjectAccess, ResourceAccess } from '../types/member.types.js';
+import type {
+  ProjectAccess,
+  ProjectContent,
+  ResourceAccess,
+} from '../types/member.types.js';
 
 @Injectable()
 export class ProjectAccessService {
@@ -53,9 +57,11 @@ export class ProjectAccessService {
     }
   }
 
-  assertActive(project: Project, message: string): void {
+  assertActive(project: Project, content: ProjectContent): void {
     if (project.projectStatus !== ProjectStatus.ACTIVE) {
-      throw new BadRequestException(message);
+      throw new BadRequestException(
+        `${content} can only be changed on active projects`,
+      );
     }
   }
 

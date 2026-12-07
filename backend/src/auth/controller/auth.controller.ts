@@ -2,9 +2,9 @@ import { Body, Controller, Get, HttpCode, Post } from '@nestjs/common';
 import { AuthService } from '../service/auth.service.js';
 import { RegisterDto } from '../dto/register.dto.js';
 import { LoginDto } from '../dto/login.dto.js';
-import type { JwtPayload, LoginResponse } from '../types/auth.types.js';
+import type { LoginResponse } from '../types/auth.types.js';
 import { Public } from '../decorators/public.decorator.js';
-import { CurrentUser } from '../decorators/current-user.decorator.js';
+import { CurrentUserId } from '../decorators/current-user-id.decorator.js';
 import { PublicUser } from '../../users/types/user.types.js';
 
 @Controller('auth')
@@ -28,7 +28,7 @@ export class AuthController {
 
   // example: GET /auth/me
   @Get('me')
-  me(@CurrentUser() user: JwtPayload): Promise<PublicUser> {
-    return this.authService.me(user.sub);
+  me(@CurrentUserId() currentUserId: number): Promise<PublicUser> {
+    return this.authService.me(currentUserId);
   }
 }
