@@ -15,6 +15,8 @@ import { LabelService } from '../../labels/service/label.service.js';
 import { ProjectAccessService } from '../../members/service/project-access.service.js';
 import { MemberRole } from '../../members/entities/member-role.enum.js';
 import type { ResourceAccess } from '../../members/types/member.types.js';
+import type { StatusTracking } from '../types/task-status.types.js';
+import { buildStatusTracking } from './task-status-timestamps.js';
 
 @Injectable()
 export class TaskService {
@@ -38,7 +40,13 @@ export class TaskService {
       await this.assertLabelsBelongToProject(labelIds, projectId);
     }
 
-    const task = await this.taskRepo.create(projectId, data, labelIds ?? []);
+    const status = data.taskStatus ?? TaskStatus.TO_DO;
+    const task = await this.taskRepo.create(
+      projectId,
+      data,
+      labelIds ?? [],
+      buildStatusTracking({ status: null, startedAt: null }, status, userId),
+    );
     return this.findOne(task.taskId);
   }
 
@@ -49,6 +57,17 @@ export class TaskService {
   ): Promise<PaginatedTasks> {
     await this.projectAccess.getRole(projectId, userId);
     return this.taskRepo.findAll({ ...options, projectId });
+  }
+
+  async findWithAccess(
+    id: number,
+    userId: number,
+  ): Promise<ResourceAccess<Task>> {
+    return this.projectAccess.requireResourceAccess(
+      await this.taskRepo.findOne(id),
+      userId,
+      `Task with id ${id} not found`,
+    );
   }
 
   async findOneForUser(id: number, userId: number): Promise<Task> {
@@ -64,7 +83,11 @@ export class TaskService {
     } = await this.findWithAccess(id, userId);
     this.assertDoneStatusCanChange(task, dto.taskStatus, role);
     this.projectAccess.assertActive(project, 'Tasks');
-    await this.taskRepo.update(id, dto);
+    await this.taskRepo.update(
+      id,
+      dto,
+      this.getStatusTracking(task, dto.taskStatus, userId),
+    );
     return this.findOne(id);
   }
 
@@ -92,23 +115,27 @@ export class TaskService {
     return this.findOne(id);
   }
 
+  private getStatusTracking(
+    task: Task,
+    nextStatus: TaskStatus | undefined,
+    userId: number,
+  ): StatusTracking | undefined {
+    if (nextStatus === undefined || nextStatus === task.taskStatus) {
+      return undefined;
+    }
+    return buildStatusTracking(
+      { status: task.taskStatus, startedAt: task.startedAt },
+      nextStatus,
+      userId,
+    );
+  }
+
   private async findOne(id: number): Promise<Task> {
     const found = await this.taskRepo.findOne(id);
     if (!found) {
       throw new NotFoundException(`Task with id ${id} not found`);
     }
     return found;
-  }
-
-  private async findWithAccess(
-    id: number,
-    userId: number,
-  ): Promise<ResourceAccess<Task>> {
-    return this.projectAccess.requireResourceAccess(
-      await this.taskRepo.findOne(id),
-      userId,
-      `Task with id ${id} not found`,
-    );
   }
 
   private assertDoneStatusCanChange(

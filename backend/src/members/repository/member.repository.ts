@@ -42,6 +42,14 @@ export class MemberRepo {
     });
   }
 
+  async findProjectIds(userId: number): Promise<number[]> {
+    const memberships = await this.repository.find({
+      where: { userId },
+      select: { projectId: true },
+    });
+    return memberships.map((membership) => membership.projectId);
+  }
+
   async remove(projectId: number, userId: number): Promise<void> {
     await this.repository.delete({ projectId, userId });
   }

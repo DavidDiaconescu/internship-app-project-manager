@@ -33,6 +33,10 @@ export class MemberService {
     );
   }
 
+  findProjectIds(userId: number): Promise<number[]> {
+    return this.memberRepo.findProjectIds(userId);
+  }
+
   async findCandidates(
     projectId: number,
     currentUserId: number,
@@ -84,7 +88,6 @@ function toUserSummary(user: PublicUser): UserSummary {
   return {
     userId: user.userId,
     userName: user.userName,
-    userEmail: user.userEmail,
   };
 }
 
@@ -92,5 +95,5 @@ function toMemberResponse(
   user: PublicUser,
   memberRole: MemberRole,
 ): MemberResponse {
-  return { ...toUserSummary(user), memberRole };
+  return { ...toUserSummary(user), userEmail: user.userEmail, memberRole };
 }
