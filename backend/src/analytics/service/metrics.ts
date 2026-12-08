@@ -4,7 +4,11 @@ import {
   getWeekStart,
   toAppDate,
 } from '../../common/dates/app-dates.js';
-import type { AnalyticsPeriod, WeeklyCount } from '../types/analytics.types.js';
+import type {
+  AnalyticsPeriod,
+  DateRange,
+  WeeklyCount,
+} from '../types/analytics.types.js';
 
 const DAYS_PER_WEEK = 7;
 
@@ -25,6 +29,13 @@ export function percent(part: number, total: number): number | null {
 export function isInPeriod(date: Date, { from, to }: AnalyticsPeriod): boolean {
   const day = toAppDate(date);
   return (!from || day >= from) && (!to || day <= to);
+}
+
+export function toSearchRange({ from, to }: AnalyticsPeriod): DateRange {
+  return {
+    start: from ? new Date(`${addDays(from, -1)}T00:00:00Z`) : undefined,
+    end: to ? new Date(`${addDays(to, 1)}T00:00:00Z`) : undefined,
+  };
 }
 
 export function divide(total: number, count: number): number | null {

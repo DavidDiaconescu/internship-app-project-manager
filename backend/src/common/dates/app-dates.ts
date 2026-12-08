@@ -27,6 +27,12 @@ export function addDays(appDate: string, days: number): string {
   return new Date(day.getTime() + days * DAY_MS).toISOString().slice(0, 10);
 }
 
+export function daysBetween(fromDate: string, toDate: string): number {
+  const from = new Date(`${fromDate}T00:00:00Z`);
+  const to = new Date(`${toDate}T00:00:00Z`);
+  return (to.getTime() - from.getTime()) / DAY_MS;
+}
+
 export function minutesBetween(start: Date, end: Date): number {
   return (end.getTime() - start.getTime()) / MINUTE_MS;
 }

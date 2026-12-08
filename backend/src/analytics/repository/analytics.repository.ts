@@ -1,10 +1,19 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, IsNull, Not, Repository } from 'typeorm';
+import {
+  Between,
+  In,
+  IsNull,
+  LessThanOrEqual,
+  MoreThanOrEqual,
+  Not,
+  Repository,
+} from 'typeorm';
 import { Task } from '../../tasks/entities/task.entity.js';
 import { TaskStatus } from '../../tasks/entities/task-status.enum.js';
 import { TaskStatusChange } from '../../tasks/entities/task-status-change.entity.js';
 import { WorkSession } from '../../work-sessions/entities/work-session.entity.js';
+import type { DateRange } from '../types/analytics.types.js';
 
 @Injectable()
 export class AnalyticsRepo {
@@ -27,6 +36,7 @@ export class AnalyticsRepo {
 
   findFinishedSessions(
     projectIds: number[],
+    range: DateRange,
     userId?: number,
   ): Promise<WorkSession[]> {
     if (projectIds.length === 0) return Promise.resolve([]);
@@ -34,10 +44,27 @@ export class AnalyticsRepo {
       where: {
         endedAt: Not(IsNull()),
         task: { projectId: In(projectIds) },
+        ...startedWithin(range),
         ...(userId !== undefined && { userId }),
       },
       relations: { task: true },
     });
+  }
+
+  async findWorkedTaskIds(
+    userId: number,
+    projectIds: number[],
+  ): Promise<number[]> {
+    if (projectIds.length === 0) return [];
+    const sessions = await this.sessions.find({
+      where: {
+        userId,
+        endedAt: Not(IsNull()),
+        task: { projectId: In(projectIds) },
+      },
+      select: { taskId: true },
+    });
+    return sessions.map((session) => session.taskId);
   }
 
   findDoneChanges(projectIds: number[]): Promise<TaskStatusChange[]> {
@@ -63,4 +90,11 @@ export class AnalyticsRepo {
     });
     return changes.map((change) => change.taskId);
   }
+}
+
+function startedWithin({ start, end }: DateRange) {
+  if (start && end) return { startedAt: Between(start, end) };
+  if (start) return { startedAt: MoreThanOrEqual(start) };
+  if (end) return { startedAt: LessThanOrEqual(end) };
+  return {};
 }

@@ -6,8 +6,14 @@ import { Task } from '../../tasks/entities/task.entity.js';
 import { TaskStatus } from '../../tasks/entities/task-status.enum.js';
 import { TaskPriority } from '../../tasks/entities/task-priority.enum.js';
 import { TaskStatusChange } from '../../tasks/entities/task-status-change.entity.js';
-import { BUG_LABEL_NAME } from '../../common/constants/analytics.constants.js';
 import {
+  BUG_LABEL_NAME,
+  MAX_ANALYTICS_DATE,
+  MAX_ANALYTICS_PERIOD_DAYS,
+  MIN_ANALYTICS_DATE,
+} from '../../common/constants/analytics.constants.js';
+import {
+  daysBetween,
   durationMinutes,
   minutesBetween,
   toAppDate,
@@ -21,6 +27,7 @@ import {
   percent,
   startedInPeriod,
   sumMinutes,
+  toSearchRange,
 } from './metrics.js';
 import type {
   AnalyticsPeriod,
@@ -50,19 +57,22 @@ export class AnalyticsService {
         ? [projectId]
         : await this.memberService.findProjectIds(userId);
 
-    const [tasks, sessions, doneChanges, movedTaskIds] = await Promise.all([
-      this.analyticsRepo.findTasks(projectIds),
-      this.analyticsRepo.findFinishedSessions(projectIds, userId),
-      this.analyticsRepo.findDoneChanges(projectIds),
-      this.analyticsRepo.findTaskIdsMovedBy(userId, projectIds),
-    ]);
+    const [tasks, sessions, doneChanges, workedTaskIds, movedTaskIds] =
+      await Promise.all([
+        this.analyticsRepo.findTasks(projectIds),
+        this.analyticsRepo.findFinishedSessions(
+          projectIds,
+          toSearchRange(period),
+          userId,
+        ),
+        this.analyticsRepo.findDoneChanges(projectIds),
+        this.analyticsRepo.findWorkedTaskIds(userId, projectIds),
+        this.analyticsRepo.findTaskIdsMovedBy(userId, projectIds),
+      ]);
 
     const periodSessions = startedInPeriod(sessions, period);
     const workedMinutes = sumMinutes(periodSessions);
-    const myTaskIds = new Set([
-      ...sessions.map((session) => session.taskId),
-      ...movedTaskIds,
-    ]);
+    const myTaskIds = new Set([...workedTaskIds, ...movedTaskIds]);
     const myTasks = tasks.filter((task) => myTaskIds.has(task.taskId));
     const completedBy = getCompleters(doneChanges);
     const completed = completedInPeriod(tasks, period).filter(
@@ -112,7 +122,10 @@ export class AnalyticsService {
 
     const [tasks, sessions, doneChanges] = await Promise.all([
       this.analyticsRepo.findTasks([projectId]),
-      this.analyticsRepo.findFinishedSessions([projectId]),
+      this.analyticsRepo.findFinishedSessions(
+        [projectId],
+        toSearchRange(period),
+      ),
       this.analyticsRepo.findDoneChanges([projectId]),
     ]);
 
@@ -166,8 +179,20 @@ export class AnalyticsService {
 }
 
 function assertValidPeriod({ from, to }: AnalyticsPeriod): void {
+  for (const date of [from, to]) {
+    if (date && (date < MIN_ANALYTICS_DATE || date > MAX_ANALYTICS_DATE)) {
+      throw new BadRequestException(
+        `Dates must be between ${MIN_ANALYTICS_DATE} and ${MAX_ANALYTICS_DATE}`,
+      );
+    }
+  }
   if (from && to && from > to) {
     throw new BadRequestException('from must be on or before to');
+  }
+  if (from && to && daysBetween(from, to) > MAX_ANALYTICS_PERIOD_DAYS) {
+    throw new BadRequestException(
+      `The period must be at most ${MAX_ANALYTICS_PERIOD_DAYS} days`,
+    );
   }
 }
 

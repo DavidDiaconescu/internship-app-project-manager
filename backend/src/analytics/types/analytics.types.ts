@@ -5,6 +5,11 @@ export type AnalyticsPeriod = {
   to?: string;
 };
 
+export type DateRange = {
+  start?: Date;
+  end?: Date;
+};
+
 export type WeeklyCount = {
   weekStart: string;
   count: number;
