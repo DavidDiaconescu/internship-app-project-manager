@@ -1,3 +1,4 @@
+import { getTodayIsoDate } from '@/lib/common/format-date';
 import { isTaskDone } from '@/lib/tasks/task-status';
 import type { TaskStatus } from '@/types/tasks';
 
@@ -15,7 +16,7 @@ export const DUE_DATE_CLASSES: Record<DueDateState, string> = {
 export function getDueDateState(dueDate: string, status: TaskStatus): DueDateState {
     if (isTaskDone(status)) return 'upcoming';
 
-    const today = Date.parse(new Date().toISOString().slice(0, 10));
+    const today = Date.parse(getTodayIsoDate());
     const daysLeft = (Date.parse(dueDate) - today) / DAY_MS;
 
     if (daysLeft < 0) return 'overdue';

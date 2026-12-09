@@ -26,6 +26,10 @@ export class UserService {
     return found;
   }
 
+  findAllExcept(excludedIds: number[]): Promise<PublicUser[]> {
+    return this.userRepo.findAllExcept(excludedIds);
+  }
+
   findByEmailWithPassword(email: string): Promise<User | null> {
     return this.userRepo.findByEmailWithPassword(email);
   }

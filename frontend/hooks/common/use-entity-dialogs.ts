@@ -43,6 +43,10 @@ export function useEntityDialogs<T>() {
         setItemToDelete(item);
     }
 
+    function clearDeleteError() {
+        setDeleteError(null);
+    }
+
     function cancelDelete() {
         setItemToDelete(null);
     }
@@ -74,5 +78,6 @@ export function useEntityDialogs<T>() {
         requestDelete,
         cancelDelete,
         confirmDelete,
+        clearDeleteError,
     };
 }

@@ -1,19 +1,14 @@
-import { IsNotEmpty, IsString, MaxLength, MinLength } from 'class-validator';
-import { Trim } from '../../common/decorators/trim.decorator.js';
+import { IsString, MaxLength, MinLength } from 'class-validator';
 import { IsUserEmail } from '../decorators/is-user-email.decorator.js';
 import {
   PASSWORD_MAX,
   PASSWORD_MIN,
   USER_NAME_MAX,
 } from '../../common/constants/auth.constants.js';
+import { IsRequiredText } from '../../common/decorators/is-required-text.decorator.js';
 
 export class RegisterDto {
-  @Trim()
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(USER_NAME_MAX, {
-    message: `Name must be at most ${USER_NAME_MAX} characters`,
-  })
+  @IsRequiredText(USER_NAME_MAX, 'Name')
   userName: string;
 
   @IsUserEmail()

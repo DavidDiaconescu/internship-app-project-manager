@@ -3,27 +3,36 @@ import { CreateTaskDto } from '../dto/create-task.dto.js';
 import { UpdateTaskDto } from '../dto/update-task.dto.js';
 import { PaginatedTasks, TaskRepo } from '../repository/task.repository.js';
 import type { FindTasksOptions } from '../types/task-query.types.js';
-import { ProjectService } from '../../projects/service/project.service.js';
 import {
   BadRequestException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { ProjectStatus } from '../../projects/entities/project-status.enum.js';
 import { TaskStatus } from '../entities/task-status.enum.js';
 import { SetTaskLabelsDto } from '../dto/set-task-labels.dto.js';
 import { LabelService } from '../../labels/service/label.service.js';
+import { ProjectAccessService } from '../../members/service/project-access.service.js';
+import { MemberRole } from '../../members/entities/member-role.enum.js';
+import type { ResourceAccess } from '../../members/types/member.types.js';
+import type { StatusTracking } from '../types/task-status.types.js';
+import { buildStatusTracking } from './task-status-timestamps.js';
 
 @Injectable()
 export class TaskService {
   constructor(
     private readonly taskRepo: TaskRepo,
-    private readonly projectService: ProjectService,
     private readonly labelService: LabelService,
+    private readonly projectAccess: ProjectAccessService,
   ) {}
 
-  async create(projectId: number, dto: CreateTaskDto): Promise<Task> {
-    await this.assertProjectIsActive(projectId);
+  async create(
+    projectId: number,
+    dto: CreateTaskDto,
+    userId: number,
+  ): Promise<Task> {
+    const { project } = await this.projectAccess.getAccess(projectId, userId);
+    this.projectAccess.assertActive(project, 'Tasks');
 
     const { labelIds, ...data } = dto;
     if (labelIds?.length) {
@@ -31,42 +40,71 @@ export class TaskService {
       await this.assertLabelsBelongToProject(labelIds, projectId);
     }
 
-    const task = await this.taskRepo.create(projectId, data, labelIds ?? []);
+    const status = data.taskStatus ?? TaskStatus.TO_DO;
+    const task = await this.taskRepo.create(
+      projectId,
+      data,
+      labelIds ?? [],
+      buildStatusTracking({ status: null, startedAt: null }, status, userId),
+    );
     return this.findOne(task.taskId);
   }
 
   async findAll(
     projectId: number,
+    userId: number,
     options: FindTasksOptions = {},
   ): Promise<PaginatedTasks> {
-    await this.projectService.findOne(projectId);
+    await this.projectAccess.getRole(projectId, userId);
     return this.taskRepo.findAll({ ...options, projectId });
   }
 
-  async findOne(id: number): Promise<Task> {
-    const found = await this.taskRepo.findOne(id);
-    if (!found) {
-      throw new NotFoundException(`Task with id ${id} not found`);
-    }
-    return found;
+  async findWithAccess(
+    id: number,
+    userId: number,
+  ): Promise<ResourceAccess<Task>> {
+    return this.projectAccess.requireResourceAccess(
+      await this.taskRepo.findOne(id),
+      userId,
+      `Task with id ${id} not found`,
+    );
   }
 
-  async update(id: number, dto: UpdateTaskDto): Promise<Task> {
-    const task = await this.findOne(id);
-    await this.assertProjectIsActive(task.projectId);
-    await this.taskRepo.update(id, dto);
+  async findOneForUser(id: number, userId: number): Promise<Task> {
+    const { resource: task } = await this.findWithAccess(id, userId);
+    return task;
+  }
+
+  async update(id: number, dto: UpdateTaskDto, userId: number): Promise<Task> {
+    const {
+      resource: task,
+      role,
+      project,
+    } = await this.findWithAccess(id, userId);
+    this.assertDoneStatusCanChange(task, dto.taskStatus, role);
+    this.projectAccess.assertActive(project, 'Tasks');
+    await this.taskRepo.update(
+      id,
+      dto,
+      this.getStatusTracking(task, dto.taskStatus, userId),
+    );
     return this.findOne(id);
   }
 
-  async remove(id: number): Promise<void> {
-    const task = await this.findOne(id);
-    await this.assertProjectIsActive(task.projectId);
+  async remove(id: number, userId: number): Promise<void> {
+    const { role, project } = await this.findWithAccess(id, userId);
+    this.projectAccess.assertOwnerRole(role);
+    this.projectAccess.assertActive(project, 'Tasks');
     await this.taskRepo.remove(id);
   }
 
-  async setLabels(id: number, dto: SetTaskLabelsDto): Promise<Task> {
-    const task = await this.findOne(id);
-    await this.assertProjectIsActive(task.projectId);
+  async setLabels(
+    id: number,
+    dto: SetTaskLabelsDto,
+    userId: number,
+  ): Promise<Task> {
+    const { resource: task, project } = await this.findWithAccess(id, userId);
+    this.projectAccess.assertActive(project, 'Tasks');
     this.assertLabelsCanChange(task.taskStatus);
 
     if (dto.labelIds.length > 0) {
@@ -75,6 +113,45 @@ export class TaskService {
 
     await this.taskRepo.setLabels(id, dto.labelIds);
     return this.findOne(id);
+  }
+
+  private getStatusTracking(
+    task: Task,
+    nextStatus: TaskStatus | undefined,
+    userId: number,
+  ): StatusTracking | undefined {
+    if (nextStatus === undefined || nextStatus === task.taskStatus) {
+      return undefined;
+    }
+    return buildStatusTracking(
+      { status: task.taskStatus, startedAt: task.startedAt },
+      nextStatus,
+      userId,
+    );
+  }
+
+  private async findOne(id: number): Promise<Task> {
+    const found = await this.taskRepo.findOne(id);
+    if (!found) {
+      throw new NotFoundException(`Task with id ${id} not found`);
+    }
+    return found;
+  }
+
+  private assertDoneStatusCanChange(
+    task: Task,
+    nextStatus: TaskStatus | undefined,
+    role: MemberRole,
+  ): void {
+    const isReopening =
+      task.taskStatus === TaskStatus.DONE &&
+      nextStatus !== undefined &&
+      nextStatus !== TaskStatus.DONE;
+    if (isReopening && role !== MemberRole.OWNER) {
+      throw new ForbiddenException(
+        'Only the project owner can change the status of a done task',
+      );
+    }
   }
 
   private assertLabelsCanChange(status: TaskStatus | undefined): void {
@@ -102,15 +179,6 @@ export class TaskService {
     if (labels.some((label) => label.projectId !== projectId)) {
       throw new BadRequestException(
         'Labels must belong to the same project as the task',
-      );
-    }
-  }
-
-  private async assertProjectIsActive(projectId: number): Promise<void> {
-    const project = await this.projectService.findOne(projectId);
-    if (project.projectStatus !== ProjectStatus.ACTIVE) {
-      throw new BadRequestException(
-        'Tasks can only be changed on active projects',
       );
     }
   }

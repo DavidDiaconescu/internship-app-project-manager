@@ -18,6 +18,7 @@ import { SetTaskLabelsDto } from '../dto/set-task-labels.dto.js';
 import { Task } from '../entities/task.entity.js';
 import { TaskService } from '../service/task.service.js';
 import type { PaginatedTasks } from '../repository/task.repository.js';
+import { CurrentUserId } from '../../auth/decorators/current-user-id.decorator.js';
 
 @Controller()
 export class TaskController {
@@ -28,14 +29,18 @@ export class TaskController {
   findAll(
     @Param('projectId', ParseIntPipe) projectId: number,
     @Query() query: TasksQueryDto,
+    @CurrentUserId() currentUserId: number,
   ): Promise<PaginatedTasks> {
-    return this.taskService.findAll(projectId, query);
+    return this.taskService.findAll(projectId, currentUserId, query);
   }
 
   // example: GET /tasks/12
   @Get('tasks/:id')
-  findOne(@Param('id', ParseIntPipe) id: number): Promise<Task> {
-    return this.taskService.findOne(id);
+  findOne(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUserId() currentUserId: number,
+  ): Promise<Task> {
+    return this.taskService.findOneForUser(id, currentUserId);
   }
 
   // example: POST /projects/3/tasks
@@ -43,8 +48,9 @@ export class TaskController {
   create(
     @Param('projectId', ParseIntPipe) projectId: number,
     @Body() createTaskDto: CreateTaskDto,
+    @CurrentUserId() currentUserId: number,
   ): Promise<Task> {
-    return this.taskService.create(projectId, createTaskDto);
+    return this.taskService.create(projectId, createTaskDto, currentUserId);
   }
 
   // example: PATCH /tasks/12
@@ -52,15 +58,19 @@ export class TaskController {
   update(
     @Param('id', ParseIntPipe) id: number,
     @Body() updateTaskDto: UpdateTaskDto,
+    @CurrentUserId() currentUserId: number,
   ): Promise<Task> {
-    return this.taskService.update(id, updateTaskDto);
+    return this.taskService.update(id, updateTaskDto, currentUserId);
   }
 
   // example: DELETE /tasks/12
   @Delete('tasks/:id')
   @HttpCode(204)
-  remove(@Param('id', ParseIntPipe) id: number): Promise<void> {
-    return this.taskService.remove(id);
+  remove(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUserId() currentUserId: number,
+  ): Promise<void> {
+    return this.taskService.remove(id, currentUserId);
   }
 
   // example: PUT /tasks/12/labels
@@ -68,7 +78,8 @@ export class TaskController {
   setLabels(
     @Param('id', ParseIntPipe) id: number,
     @Body() setTaskLabelsDto: SetTaskLabelsDto,
+    @CurrentUserId() currentUserId: number,
   ): Promise<Task> {
-    return this.taskService.setLabels(id, setTaskLabelsDto);
+    return this.taskService.setLabels(id, setTaskLabelsDto, currentUserId);
   }
 }
