@@ -2,12 +2,13 @@ import { deleteResource, getJson, sendJson } from '@/lib/common/api';
 import type { Paginated } from '@/types/common';
 import type { CreateTaskInput, Task, TaskInput } from '@/types/tasks';
 
-const TASKS_LIMIT = 100;
 const LABEL_IDS_QUERY = 'labelIds';
+const PAGE_QUERY = 'page';
 
-export function listTasks(projectId: number, labelIds: number[] = []): Promise<Paginated<Task>> {
-    const params = new URLSearchParams({ limit: String(TASKS_LIMIT) });
+export function listTasks(projectId: number, labelIds: number[] = [], page?: number): Promise<Paginated<Task>> {
+    const params = new URLSearchParams();
     if (labelIds.length > 0) params.set(LABEL_IDS_QUERY, labelIds.join(','));
+    if (page) params.set(PAGE_QUERY, String(page));
 
     return getJson(`/projects/${projectId}/tasks?${params}`);
 }

@@ -1,3 +1,4 @@
+import type { PageInfo } from '@/lib/common/pagination';
 import type { Label } from '@/types/labels';
 import type { UserSummary } from '@/types/auth';
 import type { MemberRole, ProjectMember } from '@/types/members';
@@ -62,7 +63,7 @@ export type ProjectsQuery = {
 
 export type ExpandedProjectData = {
     tasks: Task[];
-    totalTasks: number;
+    taskPageInfo: PageInfo;
     labels: Label[];
     members: ProjectMember[];
     candidates: UserSummary[];
