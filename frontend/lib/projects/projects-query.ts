@@ -2,8 +2,12 @@ import { firstParam, isOneOf, toPositiveInteger, type RawSearchParams } from '@/
 import { MAX_LABEL_IDS } from '@/lib/common/validation';
 import { PROJECT_STATUSES, SORT_FIELDS, SORT_ORDERS, type ProjectsQuery } from '@/types/projects';
 
+export const PAGE_PARAM = 'page';
+export const TASKS_PAGE_PARAM = 'tasksPage';
 export const LABEL_IDS_PARAM = 'labelIds';
 export const EXPANDED_PARAM = 'expanded';
+export const MEMBERS_PARAM = 'members';
+export const MEMBERS_OPEN = 'open';
 
 export function parseProjectsQuery(raw: RawSearchParams): ProjectsQuery {
     const search = firstParam(raw.search)?.trim();
@@ -16,12 +20,20 @@ export function parseProjectsQuery(raw: RawSearchParams): ProjectsQuery {
         status: isOneOf(PROJECT_STATUSES, status) ? status : undefined,
         sortBy: isOneOf(SORT_FIELDS, sortBy) ? sortBy : undefined,
         sortOrder: isOneOf(SORT_ORDERS, sortOrder) ? sortOrder : undefined,
-        page: toPositiveInteger(firstParam(raw.page)),
+        page: toPositiveInteger(firstParam(raw[PAGE_PARAM])),
     };
 }
 
 export function parseExpandedProjectId(raw: RawSearchParams): number | undefined {
     return toPositiveInteger(firstParam(raw[EXPANDED_PARAM]));
+}
+
+export function parseTasksPage(raw: RawSearchParams): number | undefined {
+    return toPositiveInteger(firstParam(raw[TASKS_PAGE_PARAM]));
+}
+
+export function parseIsMembersOpen(raw: RawSearchParams): boolean {
+    return firstParam(raw[MEMBERS_PARAM]) === MEMBERS_OPEN;
 }
 
 export function parseLabelIds(raw: RawSearchParams): number[] {
@@ -42,6 +54,6 @@ export function toSearchParams(query: ProjectsQuery): URLSearchParams {
     if (query.status) params.set('status', query.status);
     if (query.sortBy) params.set('sortBy', query.sortBy);
     if (query.sortOrder) params.set('sortOrder', query.sortOrder);
-    if (query.page) params.set('page', String(query.page));
+    if (query.page) params.set(PAGE_PARAM, String(query.page));
     return params;
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import { AppHeader } from '@/components/general/app-header';
+import { CurrentUserProvider } from '@/components/auth/current-user-provider';
 import { ProjectList } from '@/components/projects/project-list';
 import { ProjectForm } from '@/components/projects/project-form';
 import { ErrorMessage } from '@/components/common/error-message';
@@ -10,19 +11,24 @@ import { createProjectAction, deleteProjectAction, updateProjectAction } from '@
 import { ProjectToolbar } from '@/components/projects/project-toolbar';
 import { useEntityDialogs } from '@/hooks/common/use-entity-dialogs';
 import { useExpandedProject } from '@/hooks/projects/use-expanded-project';
+import { useUpdateQuery } from '@/hooks/projects/use-update-query';
+import type { PageInfo } from '@/lib/common/pagination';
 import type { User } from '@/types/auth';
 import type { ExpandedProjectData, Project, ProjectFormValues, ProjectsQuery } from '@/types/projects';
 
 type ProjectsViewProps = {
     user: User;
     projects: Project[];
+    pageInfo: PageInfo;
     query: ProjectsQuery;
     expandedProjectId?: number;
     expanded: ExpandedProjectData;
 };
 
-export function ProjectsView({ user, projects, query, expandedProjectId, expanded }: ProjectsViewProps) {
+export function ProjectsView({ user, projects, pageInfo, query, expandedProjectId, expanded }: ProjectsViewProps) {
     const { toggleExpanded } = useExpandedProject();
+    const { updateQuery } = useUpdateQuery(query);
+    const isFiltering = Boolean(query.search || query.status);
     const dialogs = useEntityDialogs<Project>();
     const projectToDelete = dialogs.itemToDelete;
 
@@ -37,7 +43,7 @@ export function ProjectsView({ user, projects, query, expandedProjectId, expande
     }
 
     return (
-        <>
+        <CurrentUserProvider user={user}>
             <AppHeader user={user} onNewProject={dialogs.openCreate} />
 
             <main className="mx-auto w-full max-w-2xl px-4 py-8 sm:px-6">
@@ -46,6 +52,9 @@ export function ProjectsView({ user, projects, query, expandedProjectId, expande
                 <ErrorMessage message={dialogs.deleteError} className="mb-4" />
                 <ProjectList
                     projects={projects}
+                    pageInfo={pageInfo}
+                    isFiltering={isFiltering}
+                    onClearFilters={() => updateQuery({ search: undefined, status: undefined })}
                     expandedProjectId={expandedProjectId}
                     expanded={expanded}
                     onToggleExpanded={toggleExpanded}
@@ -81,6 +90,6 @@ export function ProjectsView({ user, projects, query, expandedProjectId, expande
                 onConfirm={confirmDelete}
                 onCancel={dialogs.cancelDelete}
             />
-        </>
+        </CurrentUserProvider>
     );
 }
