@@ -17,6 +17,15 @@ export class ApiError extends Error {
     }
 }
 
+export async function fallbackOnStatus<T>(promise: Promise<T>, status: number, fallback: T): Promise<T> {
+    try {
+        return await promise;
+    } catch (e) {
+        if (e instanceof ApiError && e.status === status) return fallback;
+        throw e;
+    }
+}
+
 async function send(path: string, init: RequestInit): Promise<Response> {
     try {
         return await fetch(`${API_URL}${path}`, init);

@@ -1,6 +1,6 @@
 'use server';
 
-import { run, type ActionResult } from '@/lib/common/action-result';
+import { runWithIds, type ActionResult } from '@/lib/common/action-result';
 import { createLabel, deleteLabel, updateLabel } from '@/lib/labels/labels.service';
 import type { Label, LabelFormValues } from '@/types/labels';
 
@@ -10,16 +10,16 @@ export type CreateLabelResult = ActionResult & {
 
 export async function createLabelAction(projectId: number, values: LabelFormValues): Promise<CreateLabelResult> {
     let label: Label | undefined;
-    const result = await run(async () => {
+    const result = await runWithIds([projectId], async () => {
         label = await createLabel(projectId, values);
     });
     return { ...result, label };
 }
 
 export async function updateLabelAction(id: number, values: LabelFormValues): Promise<ActionResult> {
-    return run(() => updateLabel(id, values));
+    return runWithIds([id], () => updateLabel(id, values));
 }
 
 export async function deleteLabelAction(id: number): Promise<ActionResult> {
-    return run(() => deleteLabel(id));
+    return runWithIds([id], () => deleteLabel(id));
 }

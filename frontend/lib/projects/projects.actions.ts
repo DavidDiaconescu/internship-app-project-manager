@@ -1,6 +1,6 @@
 'use server';
 
-import { run, type ActionResult } from '@/lib/common/action-result';
+import { run, runWithIds, type ActionResult } from '@/lib/common/action-result';
 import { createProject, deleteProject, updateProject } from '@/lib/projects/projects.service';
 import type { ProjectFormValues, ProjectInput } from '@/types/projects';
 
@@ -17,9 +17,9 @@ export async function createProjectAction(v: ProjectFormValues): Promise<ActionR
 }
 
 export async function updateProjectAction(id: number, v: ProjectFormValues): Promise<ActionResult> {
-    return run(() => updateProject(id, toInput(v)));
+    return runWithIds([id], () => updateProject(id, toInput(v)));
 }
 
 export async function deleteProjectAction(id: number): Promise<ActionResult> {
-    return run(() => deleteProject(id));
+    return runWithIds([id], () => deleteProject(id));
 }

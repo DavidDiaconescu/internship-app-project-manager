@@ -27,6 +27,7 @@ import {
 } from '@/types/tasks';
 import type { CreateLabelResult } from '@/lib/labels/labels.actions';
 import type { Label, LabelFormValues } from '@/types/labels';
+import type { ProjectPermissions } from '@/types/projects';
 
 const statusOptions = toOptions(TASK_STATUSES, TASK_STATUS_LABELS);
 const priorityOptions = toOptions(TASK_PRIORITIES, TASK_PRIORITY_LABELS);
@@ -35,13 +36,15 @@ type TaskFormProps = {
     task?: Task | null;
     projectLabels: Label[];
     onCreateLabel: (values: LabelFormValues) => Promise<CreateLabelResult>;
+    permissions: ProjectPermissions;
     error: string | null;
     onClose: () => void;
     onSubmit: (values: TaskFormValues) => Promise<void>;
 };
 
-export function TaskForm({ task, projectLabels, onCreateLabel, error, onClose, onSubmit }: TaskFormProps) {
+export function TaskForm({ task, projectLabels, onCreateLabel, permissions, error, onClose, onSubmit }: TaskFormProps) {
     const isEdit = Boolean(task);
+    const isStatusLocked = Boolean(task && isTaskDone(task.taskStatus)) && !permissions.isDoneTaskReopenAllowed;
 
     const nameField = useNameField(task?.taskName ?? '');
     const [description, setDescription] = useState(task?.taskDescription ?? '');
@@ -101,6 +104,8 @@ export function TaskForm({ task, projectLabels, onCreateLabel, error, onClose, o
                 options={statusOptions}
                 value={status}
                 onChange={handleStatusChange}
+                isDisabled={isStatusLocked}
+                hint={isStatusLocked ? 'Only the project owner can change the status of a done task.' : undefined}
             />
             <RadioGroup
                 legend="Priority"
@@ -115,6 +120,7 @@ export function TaskForm({ task, projectLabels, onCreateLabel, error, onClose, o
                 value={labelIds}
                 onChange={setLabelIds}
                 onCreateLabel={onCreateLabel}
+                isCreateAllowed={permissions.isLabelManageAllowed}
                 isDisabled={isTaskDone(status)}
             />
             <ErrorMessage message={error} />

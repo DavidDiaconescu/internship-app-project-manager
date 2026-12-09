@@ -1,4 +1,9 @@
+import type { PageInfo } from '@/lib/common/pagination';
 import type { Label } from '@/types/labels';
+import type { UserSummary } from '@/types/auth';
+import type { TaskTimeLog } from '@/types/work-sessions';
+import type { MemberRole, ProjectMember } from '@/types/members';
+import type { ProjectComment } from '@/types/comments';
 import type { Task } from '@/types/tasks';
 
 export const PROJECT_STATUSES = ['active', 'completed', 'archived'] as const;
@@ -24,6 +29,18 @@ export type Project = {
     projectDescription: string | null;
     projectStatus: ProjectStatus;
     createdAt: string;
+    currentUserRole: MemberRole;
+};
+
+export type ProjectPermissions = {
+    isProjectManageAllowed: boolean;
+    isTaskEditAllowed: boolean;
+    isTaskDeleteAllowed: boolean;
+    isLabelManageAllowed: boolean;
+    isDoneTaskReopenAllowed: boolean;
+    isCommentWriteAllowed: boolean;
+    isAnyCommentModifyAllowed: boolean;
+    isWorkSessionAllowed: boolean;
 };
 
 export type ProjectInput = {
@@ -38,6 +55,8 @@ export type ProjectFormValues = {
     projectStatus: ProjectStatus;
 };
 
+export type ProjectOption = Pick<Project, 'projectId' | 'projectName'>;
+
 export type ProjectsQuery = {
     search?: string;
     status?: ProjectStatus;
@@ -48,7 +67,11 @@ export type ProjectsQuery = {
 
 export type ExpandedProjectData = {
     tasks: Task[];
-    totalTasks: number;
+    taskPageInfo: PageInfo;
     labels: Label[];
+    members: ProjectMember[];
+    candidates: UserSummary[];
     selectedLabelIds: number[];
+    comments: ProjectComment[];
+    timeLog: TaskTimeLog | null;
 };

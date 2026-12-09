@@ -4,6 +4,7 @@ type AppBrandVariant = 'onDark' | 'onLight';
 
 type AppBrandProps = {
     variant: AppBrandVariant;
+    isTextHiddenOnMobile?: boolean;
 };
 
 const VARIANT_CLASSES: Record<AppBrandVariant, { icon: string; text: string }> = {
@@ -11,7 +12,7 @@ const VARIANT_CLASSES: Record<AppBrandVariant, { icon: string; text: string }> =
     onLight: { icon: 'bg-teal-900 text-white', text: 'text-teal-900' },
 };
 
-export function AppBrand({ variant }: AppBrandProps) {
+export function AppBrand({ variant, isTextHiddenOnMobile = false }: AppBrandProps) {
     const classes = VARIANT_CLASSES[variant];
 
     return (
@@ -19,7 +20,9 @@ export function AppBrand({ variant }: AppBrandProps) {
             <div className={`flex size-9 shrink-0 items-center justify-center rounded-lg ${classes.icon}`}>
                 <FolderKanban size={18} strokeWidth={2.25} aria-hidden="true" />
             </div>
-            <span className={`truncate font-display text-xl font-bold tracking-tight ${classes.text}`}>
+            <span
+                className={`truncate font-display text-xl font-bold tracking-tight ${classes.text} ${isTextHiddenOnMobile ? 'hidden sm:inline' : ''}`}
+            >
                 Project Manager
             </span>
         </div>
